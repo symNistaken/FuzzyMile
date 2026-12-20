@@ -34,8 +34,14 @@ function kumeEtiketi(kose, aralik, o, ad, aktif) {
   return `<text x="${hiza === "start" ? Math.max(x, PAY.sol) : hiza === "end" ? Math.min(x, G - PAY.sag) : x}" y="${PAY.ust - 4}" class="gKume${aktif ? " aktif" : ""}" text-anchor="${hiza}">${ad}</text>`;
 }
 
+// deger null ise yalnızca kümeler çizilir (sunumda kümeleri tanıtmak için).
 export function uyelikGrafigi(girdi, deger, uyelikler) {
   const h = 74, o = olcek(girdi.aralik, h);
+  if (deger == null) {
+    const kumeler = girdi.kumeler.map((k) => `<polyline points="${trapezNoktalari(k.kose, girdi.aralik, o)}" class="gCizgi aktif"/>` +
+      kumeEtiketi(k.kose, girdi.aralik, o, (girdi.kumeler.length > 3 ? k.kisa : k.ad.toLocaleLowerCase("tr")), true)).join("");
+    return `<svg class="grafik" viewBox="0 0 ${G} ${h}" role="img" aria-label="${girdi.ad} kümeleri">${eksen(girdi.aralik, o, h)}${kumeler}</svg>`;
+  }
   const x = Math.min(girdi.aralik[1], Math.max(girdi.aralik[0], deger));
   const kumeler = girdi.kumeler.map((k, i) => {
     const aktif = uyelikler[i] > 0;

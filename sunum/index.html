@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FuzzyMile – Sunum</title>
+  <link rel="stylesheet" href="sunum.css">
+</head>
+<body>
+<main id="slaytlar">
+
+<section class="slayt kapak">
+  <p class="ust">Bulanık Mantık · Dönem projesi</p>
+  <h1>FuzzyMile</h1>
+  <p class="alt-baslik">Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlayıcı</p>
+  <p class="not">İki zincirleme Mamdani sistemi · 81 il · 120 hazır rota · EPDK şarj istasyonları</p>
+  <p class="baglanti">symnistaken.github.io/FuzzyMile</p>
+</section>
+
+<section class="slayt">
+  <h2>Problem</h2>
+  <p class="giris">Elektrikli araçla uzun yola çıkan sürücünün iki sorusu var:</p>
+  <div class="iki">
+    <div class="kutu">
+      <h3>1. Bu yolda ne kadar enerji harcarım?</h3>
+      <ul>
+        <li><b>Hız</b>: hava direnci hız arttıkça hızla büyür</li>
+        <li><b>Sıcaklık</b>: soğukta ısıtma ve batarya kaybı</li>
+        <li><b>Eğim</b>: yokuşta artar, inişte geri kazanılır</li>
+      </ul>
+    </div>
+    <div class="kutu">
+      <h3>2. Hangi istasyonda şarj etmeliyim?</h3>
+      <ul>
+        <li><b>Kalan batarya</b></li>
+        <li><b>Sıradaki istasyonun uzaklığı</b></li>
+        <li><b>Aradaki yolun zorluğu</b></li>
+      </ul>
+    </div>
+  </div>
+  <p class="vurgu">İki soruyu da insanlar sözel cevaplar: “hız yüksek ve hava soğuksa tüketim çok olur.” Bulanık mantık tam bu tür bilgi için.</p>
+</section>
+
+<section class="slayt">
+  <h2>Neden bulanık mantık?</h2>
+  <div class="iki">
+    <div class="kutu">
+      <h3>Kesin kural</h3>
+      <p class="kod">batarya &lt; %40 ise şarj et</p>
+      <ul>
+        <li>%39,9 → şarj et, %40,1 → devam</li>
+        <li>İstasyonun uzaklığına, yola bakmaz</li>
+        <li>Her durum için ayrı eşik gerekir</li>
+      </ul>
+    </div>
+    <div class="kutu">
+      <h3>Bulanık kural</h3>
+      <p class="kod">EĞER batarya orta VE istasyon uzak VE yol zor İSE hemen şarj et</p>
+      <ul>
+        <li>Bir değer birden çok kümeye kısmen ait</li>
+        <li>Üç girdi birlikte ve yumuşak etki eder</li>
+        <li>Kurallar sözel, okunabilir, açıklanabilir</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slayt">
+  <h2>Sistemin yapısı: iki zincirleme bulanık sistem</h2>
+  <div class="akis">
+    <div class="akisKutu girdi">Rota verisi<br><small>her 1 km: hız, eğim</small><br>Mevsim<br><small>ortalama sıcaklık</small></div>
+    <div class="ok">→</div>
+    <div class="akisKutu sistem"><b>1. Sistem: Tüketim</b><br><small>hız · sıcaklık · eğim</small><br>→ kWh/100 km</div>
+    <div class="ok">→</div>
+    <div class="akisKutu girdi">Yol zorluğu<br><small>sıradaki istasyona kadar ortalama tüketim</small><br>Batarya · istasyon uzaklığı</div>
+    <div class="ok">→</div>
+    <div class="akisKutu sistem"><b>2. Sistem: Şarj kararı</b><br><small>batarya · istasyon · zorluk</small><br>→ aciliyet 0–100</div>
+  </div>
+  <ul class="genis">
+    <li>Rota 1 km'lik parçalara bölünür; her parçada 1. sistem çalışır, batarya düşer.</li>
+    <li>Her istasyonda 2. sistem çalışır: <b>aciliyet ≥ 55</b> ise durur, %80'e şarj eder (50 kW).</li>
+    <li><b>Zincir:</b> kışın 1. sistem daha çok tüketim tahmin eder → yol “zor” olur → araç daha erken şarj eder.</li>
+  </ul>
+</section>
+
+<section class="slayt">
+  <h2>Çıkarım yöntemi: Mamdani, dört adım</h2>
+  <ol class="adimlar">
+    <li><b>Bulanıklaştırma</b> — her girdinin her kümeye üyelik derecesi (trapez fonksiyon)</li>
+    <li><b>Kural gücü</b> — koşullar VE ile bağlı: <span class="kod">min(μ₁, μ₂, μ₃)</span></li>
+    <li><b>Kırpma ve birleştirme</b> — her çıkış kümesi kural gücünde kırpılır, üst üste konur: <span class="kod">max</span></li>
+    <li><b>Durulaştırma</b> — birleşik alanın ağırlık merkezi: <span class="kod">z* = Σ z·μ(z) / Σ μ(z)</span></li>
+  </ol>
+  <ul class="genis">
+    <li>Her girdide 3 küme → her sistemde <b>3 × 3 × 3 = 27 kural</b>, hepsi elle yazıldı.</li>
+    <li>Kümeler örtüşür (komşu üyeliklerin toplamı 1): sonuç sıçramadan, yumuşak değişir.</li>
+    <li>Motor dış kütüphanesiz, elle yazıldı: <span class="kod">src/bulanik/motor.js</span></li>
+  </ul>
+</section>
+
+<section class="slayt">
+  <h2>1. Sistem: Tüketim — kümeler</h2>
+  <div class="grafikler" data-grafik="tuketim-girdiler"></div>
+  <p class="not">Çıkış (kWh/100 km): GK geri kazanım (negatif, inişte rejeneratif fren) · ÇA çok az · A az · O orta · Y yüksek · ÇY çok yüksek</p>
+</section>
+
+<section class="slayt">
+  <h2>1. Sistem: Tüketim — 27 kural</h2>
+  <div class="iki">
+    <table class="kurallar">
+      <tr><th>Hız</th><th>Sıcaklık</th><th>İniş</th><th>Düz</th><th>Çıkış</th></tr>
+      <tr><td rowspan="3">Düşük</td><td>Soğuk</td><td>O</td><td>Y</td><td>ÇY</td></tr>
+      <tr><td>Ilıman</td><td class="gk">GK</td><td>A</td><td>Y</td></tr>
+      <tr><td>Sıcak</td><td>A</td><td>O</td><td>Y</td></tr>
+      <tr><td rowspan="3">Orta</td><td>Soğuk</td><td>A</td><td>O</td><td>Y</td></tr>
+      <tr><td>Ilıman</td><td class="gk">GK</td><td>A</td><td>Y</td></tr>
+      <tr><td>Sıcak</td><td>A</td><td>A</td><td>Y</td></tr>
+      <tr><td rowspan="3">Yüksek</td><td>Soğuk</td><td>Y</td><td>ÇY</td><td>ÇY</td></tr>
+      <tr><td>Ilıman</td><td>O</td><td>Y</td><td>ÇY</td></tr>
+      <tr><td>Sıcak</td><td>O</td><td>Y</td><td>ÇY</td></tr>
+    </table>
+    <ul>
+      <li><b>Orta hız</b> en verimli bölge.</li>
+      <li><b>Yüksek hız</b>: hava direnci baskın, inişte bile geri kazanım az.</li>
+      <li><b>Düşük hız + soğuk</b>: ısıtıcı sabit güç çeker, km başına payı büyür.</li>
+      <li><b>Çıkış</b>: her durumda en az “yüksek”.</li>
+      <li><b>Yavaş/orta hızda iniş</b> (ılıman): enerji geri kazanılır.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slayt">
+  <h2>Örnek: 70 km/sa, 10 °C, düz yol</h2>
+  <div class="iki">
+    <div>
+      <h3>1. Bulanıklaştırma</h3>
+      <p>Hız: orta <b>0,75</b>, yüksek <b>0,25</b><br>Sıcaklık: soğuk <b>0,5</b>, ılıman <b>0,5</b><br>Eğim: düz <b>1</b></p>
+      <h3>2. Kural gücü (min) — 2 × 2 × 1 = 4 kural</h3>
+      <table class="kucukTablo">
+        <tr><td>orta · soğuk · düz → <b>orta</b></td><td>min(0,75; 0,5; 1) = 0,5</td></tr>
+        <tr><td>orta · ılıman · düz → <b>az</b></td><td>min(0,75; 0,5; 1) = 0,5</td></tr>
+        <tr><td>yüksek · soğuk · düz → <b>çok yüksek</b></td><td>min(0,25; 0,5; 1) = 0,25</td></tr>
+        <tr><td>yüksek · ılıman · düz → <b>yüksek</b></td><td>min(0,25; 0,5; 1) = 0,25</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>3–4. Kırpma, birleştirme, ağırlık merkezi</h3>
+      <div data-grafik="tuketim-ornek"></div>
+      <p class="sonuc" data-sonuc="tuketim-ornek"></p>
+      <p class="not">Elle 2'şer adımla: 80,5 / 4 ≈ 20,1. Program 0,05'lik adımla hesaplar.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slayt">
+  <h2>2. Sistem: Şarj kararı — kümeler ve kurallar</h2>
+  <div class="iki">
+    <div>
+      <div class="grafikler tek" data-grafik="sarj-girdiler"></div>
+    </div>
+    <div>
+      <table class="kurallar">
+        <tr><th>Batarya</th><th>İstasyon</th><th>Kolay</th><th>Normal</th><th>Zor</th></tr>
+        <tr><td rowspan="3">Düşük</td><td>Yakın</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+        <tr><td>Orta</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+        <tr><td>Uzak</td><td class="h">H</td><td class="h">H</td><td class="h">H</td></tr>
+        <tr><td rowspan="3">Orta</td><td>Yakın</td><td>B</td><td>B</td><td>YK</td></tr>
+        <tr><td>Orta</td><td>B</td><td>YK</td><td class="h">H</td></tr>
+        <tr><td>Uzak</td><td>YK</td><td class="h">H</td><td class="h">H</td></tr>
+        <tr><td rowspan="3">Yüksek</td><td>Yakın</td><td>B</td><td>B</td><td>B</td></tr>
+        <tr><td>Orta</td><td>B</td><td>B</td><td>YK</td></tr>
+        <tr><td>Uzak</td><td>B</td><td>YK</td><td>YK</td></tr>
+      </table>
+      <p class="not">B bekleyebilir · YK yakında şarj et · H hemen şarj et<br>Karar: aciliyet ≥ 55 → dur ve şarj et</p>
+    </div>
+  </div>
+</section>
+
+<section class="slayt">
+  <h2>Örnek: batarya %41, istasyon 50 km, yol zorluğu 16,5</h2>
+  <div class="iki">
+    <div>
+      <p>Batarya: düşük <b>0,3</b>, orta <b>0,7</b> · İstasyon: yakın <b>0,25</b>, orta <b>0,75</b> · Zorluk: kolay <b>0,25</b>, normal <b>0,75</b></p>
+      <p>2 × 2 × 2 = <b>8 kural</b> çalışır. Aynı kümeyi birden çok kural önerir → <b>max</b>:</p>
+      <p class="kod">Bekleyebilir 0,25 · Yakında 0,7 · Hemen max(0,25; 0,25; 0,25; 0,3) = 0,3</p>
+      <div data-grafik="sarj-ornek"></div>
+      <p class="sonuc" data-sonuc="sarj-ornek"></p>
+    </div>
+    <div>
+      <h3>Girdi biraz değişirse?</h3>
+      <table class="kucukTablo" data-tablo="sarj-varyasyon"></table>
+      <p class="not">Yol zorluğu 1. sistemden gelir: kışın tüketim artar, karar “şarj et”e döner.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slayt">
+  <h2>Veri ve uygulama</h2>
+  <div class="iki">
+    <ul>
+      <li><b>81 il</b> seçilebilir; 16 büyük şehir arası <b>120 rota</b> hazır (internetsiz çalışır), diğerleri tarayıcıda canlı hesaplanır.</li>
+      <li><b>Güzergâh ve hız:</b> OSRM / OpenStreetMap</li>
+      <li><b>Yükseklik ve eğim:</b> AWS Terrain Tiles (500 m'de bir)</li>
+      <li><b>Şarj istasyonları:</b> EPDK resmi listesi, halka açık hızlı şarj 8.161 istasyon</li>
+      <li><b>Harita:</b> eğik 3B arazi, uydu katmanı, üstünde 3B araba</li>
+    </ul>
+    <ul>
+      <li>Sağ panel: aracın bulunduğu parça için <b>dört adımın canlı grafiği</b></li>
+      <li>Alt şerit: yükseklik profili, batarya çizgisi, şarj molaları</li>
+      <li>Aynı rota için kış / bahar / yaz karşılaştırması</li>
+      <li>Dış kütüphanesiz bulanık motor; derleme adımı yok</li>
+      <li class="vurgu"><b>Canlı demo:</b> symnistaken.github.io/FuzzyMile</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slayt">
+  <h2>Sonuçlar: 120 rota, üç mevsim</h2>
+  <p class="giris">Başlangıç %90, batarya 60 kWh · toplam 94.750 km · rota başına ortalama 790 km</p>
+  <div class="iki">
+    <table class="kucukTablo buyuk">
+      <tr><th>Mevsim</th><th>Varan</th><th>Ort. tüketim</th><th>Ort. mola</th></tr>
+      <tr><td>Kış (−2 °C)</td><td>120</td><td>24,6</td><td>9,0</td></tr>
+      <tr><td>Bahar (15 °C)</td><td>120</td><td>20,2</td><td>5,8</td></tr>
+      <tr><td>Yaz (28 °C)</td><td>120</td><td>18,8</td><td>4,9</td></tr>
+    </table>
+    <div class="cubuklar" aria-label="Ortalama mola sayısı">
+      <div><span>Kış</span><i style="width:90%"></i><b>9,0 mola</b></div>
+      <div><span>Bahar</span><i style="width:58%"></i><b>5,8</b></div>
+      <div><span>Yaz</span><i style="width:49%"></i><b>4,9</b></div>
+    </div>
+  </div>
+  <ul class="genis">
+    <li>Kışın tüketim yaza göre <b>%31 fazla</b>; mola sayısı neredeyse <b>iki katı</b>.</li>
+    <li>Sebep iki sistemin zinciri: batarya hızlı düşer <i>ve</i> yol “zor” görüldüğü için orta bataryada da şarj kararı verilir.</li>
+  </ul>
+</section>
+
+<section class="slayt">
+  <h2>Tasarımda öğrendiğimiz: “erteleme” açığı</h2>
+  <div class="iki">
+    <div>
+      <p>İlk kural: <span class="kod">batarya düşük VE istasyon yakın İSE yakında şarj et</span></p>
+      <p>Sözel olarak mantıklı: “bir sonrakinde şarj ederim.”</p>
+      <p>Ama “yakında” kümesinin tepesi <b>50</b>, eşik <b>55</b> → bu kural tek başına durdurmuyor.</p>
+      <p>Araç her istasyonda kararı erteledi, <b>%5 bataryayla bile durmadı</b>, yolda kaldı (yazın 6 rota).</p>
+    </div>
+    <div>
+      <h3>Çözüm ve ders</h3>
+      <ul>
+        <li>Batarya düşükse her durumda <b>hemen şarj et</b>: yakındaki istasyon dolu ya da arızalı olabilir.</li>
+        <li>Sonuç: 120 rotanın hepsi üç mevsimde de hedefe varıyor.</li>
+        <li><b>Ders:</b> kurallar tek tek doğru görünse de çıkış kümeleri ve karar eşiğiyle birlikte sınanmalı.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slayt">
+  <h2>Sınırlamalar ve sonuç</h2>
+  <div class="iki">
+    <div>
+      <h3>Sınırlamalar</h3>
+      <ul>
+        <li>Kümeler ve kurallar örnek değerler; gerçek bir araçla kalibre edilmedi.</li>
+        <li>Rota boyunca tek ortalama sıcaklık.</li>
+        <li>Sabit 50 kW şarj; şarj eğrisi yok.</li>
+        <li>Trafik yok (serbest akış hızları); tünel ve viyadüklerde eğim sapabilir.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Sonuç</h3>
+      <ul>
+        <li>İki küçük Mamdani sistemi, zincirlenince gerçekçi bir davranış üretiyor: kışın daha çok tüketim, daha erken ve daha sık şarj.</li>
+        <li>Her adım (üyelik, kural gücü, kırpma, ağırlık merkezi) arayüzde görülebiliyor.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="kapanis">Teşekkürler · Sorular?</p>
+</section>
+
+</main>
+<nav class="gezinme"><button id="geri" type="button" aria-label="Önceki slayt">‹</button><span id="sayac"></span><button id="ileri" type="button" aria-label="Sonraki slayt">›</button></nav>
+<script type="module" src="sunum.js"></script>
+</body>
+</html>

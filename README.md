@@ -2,7 +2,11 @@
 
 Canlı sürüm: https://symnistaken.github.io/FuzzyMile/
 
-Sınav için iki sistemin elle çözülmüş örnekleri: [docs/SINAV_ORNEKLERI.md](docs/SINAV_ORNEKLERI.md)
+Belgeler:
+- [Rapor](docs/RAPOR.md): iki sistemin tasarımı, kurallar, veri, sonuçlar
+- [Elle çözülmüş örnekler](docs/SINAV_ORNEKLERI.md): her iki sistem için adım adım hesap
+- [Sunum akışı](docs/SUNUM_AKISI.md): uygulama üzerinden anlatım sırası, prova listesi, olası sorular
+- [Destek slaytları](https://symnistaken.github.io/FuzzyMile/sunum/) (`sunum/`): ok tuşlarıyla gezilir, yazdırınca PDF olur
 
 Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlayıcı. Bulanık Mantık dersi projesi. Adı "The Green Mile" filminden esinlenir: bulanık mantıkla gidilen her mil.
 

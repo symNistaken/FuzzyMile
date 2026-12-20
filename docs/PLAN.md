@@ -58,7 +58,7 @@ Bir maddeye başlarken `Kim` sütununa adını yaz, durumu güncelle: `-` bekliy
 | # | Görev | Kim | Durum |
 |---|---|---|---|
 | 6.1 | GitHub Pages'te yayınla | symNistaken | bitti: https://symnistaken.github.io/FuzzyMile/ |
-| 6.2 | Rapor (iki sistemin tasarımı, kurallar, örnek sonuçlar) | | - |
-| 6.3 | Elle çözülmüş örnekler (her iki sistem için) | symNistaken | taslak bitti: `docs/SINAV_ORNEKLERI.md` (arkadaşlar elle kontrol etsin) |
-| 6.4 | Sunum slaytları | | - |
-| 6.5 | Prova | herkes | - |
+| 6.2 | Rapor (iki sistemin tasarımı, kurallar, örnek sonuçlar) | symNistaken | bitti: `docs/RAPOR.md` |
+| 6.3 | Elle çözülmüş örnekler (her iki sistem için) | symNistaken | bitti: `docs/SINAV_ORNEKLERI.md` |
+| 6.4 | Sunum (proje üzerinden canlı anlatım + destek slaytları) | symNistaken | bitti: `docs/SUNUM_AKISI.md`, `sunum/` |
+| 6.5 | Prova | herkes | rehber hazır (`docs/SUNUM_AKISI.md`); prova sunumdan önce yapılacak |

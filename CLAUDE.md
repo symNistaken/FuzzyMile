@@ -44,5 +44,6 @@ Bu repo 2-3 kişi tarafından, farklı bilgisayarlarda, her biri kendi Claude'uy
 - `data/` – `iller.json`, `istasyonlar.json`, `rotalar/` (hazır rotalar, `tools/rota_olustur.mjs` ile üretilir)
 - `assets/model/` – 3B araba modeli (Kenney, CC0)
 - `src/simulasyon.js` – rota simülasyonu (iki sistemi birbirine bağlar)
-- `docs/` – plan, kararlar, rapor, sınav örneği
+- `docs/` – plan, kararlar, rapor, sınav örnekleri, sunum akışı
+- `sunum/` – destek slaytları (HTML; grafikleri uygulamanın motoruyla üretir)
 - `prototip/` – ilk sürüm (tek ekranlı menzil hesaplayıcı). Referans içindir; yeni kod `src/` altına yazılır.

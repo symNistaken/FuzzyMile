@@ -1,0 +1,102 @@
+/* Sunum: 16:9 slaytlar, ekrana sığacak şekilde ölçeklenir. Yazdırınca her slayt bir sayfa olur. */
+:root {
+  --metin: #183a37; --ikincil: #4f645c; --cizgi: #dbe7e0; --vurgu: #16814f; --koyu: #123d2b; --uyari: #a3361b; --zemin: #f4f8f5;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--metin);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #26302c; overflow: hidden; }
+
+/* 1280×720 tasarım ölçüsü; vmin tabanlı ölçekle ekrana sığar */
+.slayt {
+  display: none; position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 720px; padding: 56px 72px 48px;
+  transform: translate(-50%, -50%) scale(min(calc(100vw / 1280px), calc(100vh / 720px)));
+  background: #fff; flex-direction: column; gap: 18px; overflow: hidden;
+}
+@supports not (transform: scale(min(1, 2))) { .slayt { transform: translate(-50%, -50%) scale(.8); } }
+.slayt.aktif { display: flex; }
+
+h1 { font-size: 88px; margin: 0; letter-spacing: -.03em; color: var(--koyu); }
+h2 { font-size: 38px; margin: 0 0 6px; color: var(--koyu); letter-spacing: -.01em; border-bottom: 2px solid var(--cizgi); padding-bottom: 12px; }
+h3 { font-size: 22px; margin: 0 0 10px; color: var(--koyu); }
+p, li, td, th { font-size: 21px; line-height: 1.45; }
+ul, ol { margin: 0; padding-left: 26px; }
+li { margin-bottom: 8px; }
+b { color: var(--koyu); }
+small { color: var(--ikincil); font-size: .8em; }
+
+.kapak { justify-content: center; gap: 14px; background: var(--zemin); }
+.kapak .ust { color: var(--ikincil); font-size: 22px; margin: 0; text-transform: uppercase; letter-spacing: .08em; }
+.kapak .alt-baslik { font-size: 32px; margin: 0; }
+.kapak .not { font-size: 22px; color: var(--ikincil); margin: 24px 0 0; }
+.kapak .baglanti { font-size: 22px; color: var(--vurgu); font-weight: 650; margin: 0; }
+
+.giris { margin: 0; color: var(--ikincil); }
+.vurgu { color: var(--koyu); font-weight: 600; margin: 0; }
+.not { font-size: 17px; color: var(--ikincil); margin: 6px 0 0; }
+.kod { font-family: Consolas, "Courier New", monospace; font-size: .9em; background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 6px; padding: 2px 8px; }
+p.kod { display: block; padding: 10px 14px; margin: 8px 0; }
+.genis { margin-top: 16px; }
+
+.iki { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; min-height: 0; }
+.kutu { border: 1px solid var(--cizgi); border-radius: 12px; padding: 22px 26px; background: var(--zemin); }
+
+.akis { display: flex; align-items: stretch; gap: 10px; margin: 12px 0; }
+.akisKutu { flex: 1; border: 1px solid var(--cizgi); border-radius: 12px; padding: 16px; font-size: 19px; line-height: 1.4; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.akisKutu.sistem { background: var(--koyu); color: #fff; border-color: var(--koyu); }
+.akisKutu.sistem b { color: #fff; font-size: 21px; }
+.akisKutu.sistem small { color: #cfe3d8; }
+.akisKutu.girdi { background: var(--zemin); }
+.ok { align-self: center; font-size: 34px; color: var(--ikincil); }
+
+.adimlar li { font-size: 24px; margin-bottom: 14px; }
+
+.grafikler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 56px; }
+.grafikler.tek { grid-template-columns: 1fr; gap: 6px; }
+figure { margin: 0; }
+figcaption { font-size: 19px; font-weight: 650; color: var(--koyu); }
+
+table { border-collapse: collapse; }
+.kurallar td, .kurallar th { border: 1px solid var(--cizgi); padding: 4px 14px; text-align: center; font-size: 19px; line-height: 1.3; }
+.kurallar th { background: var(--zemin); color: var(--ikincil); }
+.kurallar td.gk { color: #2f6690; font-weight: 700; }
+.kurallar td.h { color: var(--uyari); font-weight: 700; }
+.kucukTablo td, .kucukTablo th { border-bottom: 1px solid var(--cizgi); padding: 5px 10px; font-size: 18px; text-align: left; }
+.kucukTablo th { color: var(--ikincil); font-weight: 600; }
+.kucukTablo tr.sarjEt td { color: var(--uyari); font-weight: 650; }
+.kucukTablo.buyuk td, .kucukTablo.buyuk th { font-size: 22px; padding: 8px 14px; }
+.sonuc { font-size: 26px; font-weight: 750; color: var(--uyari); margin: 4px 0 0; }
+
+.cubuklar { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
+.cubuklar div { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 4px 12px; font-size: 20px; }
+.cubuklar i { display: block; height: 22px; background: var(--vurgu); border-radius: 4px; }
+.cubuklar b { grid-column: 2; font-size: 17px; color: var(--ikincil); font-weight: 600; }
+
+.kapanis { margin-top: auto; font-size: 34px; font-weight: 700; color: var(--koyu); text-align: center; }
+
+/* Uygulamadaki grafiklerle aynı görünüm (style.css'teki sınıflar) */
+.grafik { display: block; width: 100%; height: auto; overflow: visible; }
+.grafik text { font-family: inherit; }
+.gEksen { stroke: #b9c9c1; stroke-width: 1; }
+.gSayi { font-size: 11px; fill: var(--ikincil); }
+.gCizgi { fill: none; stroke: #b9c9c1; stroke-width: 1.5; stroke-linejoin: round; }
+.gCizgi.aktif { stroke: var(--koyu); stroke-width: 2; }
+.gKume { font-size: 11px; fill: #8a9b93; }
+.gKume.aktif { fill: var(--koyu); font-weight: 650; }
+.gDeger { stroke: var(--uyari); stroke-width: 1.5; }
+.gKesik { stroke: var(--uyari); stroke-width: 1; stroke-dasharray: 3 3; }
+.gNokta { fill: var(--uyari); }
+.gAlan { fill: rgba(22, 129, 79, .28); stroke: var(--vurgu); stroke-width: 1.5; stroke-linejoin: round; }
+.gMerkez { stroke: var(--uyari); stroke-width: 2; }
+.gMerkezYazi { font-size: 12px; font-weight: 700; fill: var(--uyari); stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+
+.gezinme { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center; color: #cfd8d3; font-size: 14px; opacity: .55; }
+.gezinme:hover { opacity: 1; }
+.gezinme button { background: #3a4641; color: #fff; border: 0; border-radius: 6px; width: 32px; height: 28px; font-size: 18px; cursor: pointer; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: #fff; }
+  .slayt { display: flex !important; position: relative; left: 0; top: 0; transform: none; page-break-after: always; break-after: page; }
+  .gezinme { display: none; }
+}
