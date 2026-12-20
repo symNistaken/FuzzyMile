@@ -80,6 +80,20 @@ body.sagKapali .panelAc { display: block; right: calc(var(--bosluk) + 48px + 150
 .adimlar li { margin-bottom: 3px; }
 .girdiAd { font-weight: 650; }
 .hesap { display: block; font-family: Consolas, "Courier New", monospace; font-size: 12px; color: var(--vurgu); }
+.grafik { display: block; width: 100%; height: auto; margin: 4px 0 8px; overflow: visible; }
+.grafik text { font-family: inherit; }
+.gEksen { stroke: #b9c9c1; stroke-width: 1; }
+.gSayi { font-size: 11px; fill: var(--ikincil); }
+.gCizgi { fill: none; stroke: #b9c9c1; stroke-width: 1.5; stroke-linejoin: round; }
+.gCizgi.aktif { stroke: var(--koyu); stroke-width: 2; }
+.gKume { font-size: 11px; fill: #8a9b93; }
+.gKume.aktif { fill: var(--koyu); font-weight: 650; }
+.gDeger { stroke: var(--uyari); stroke-width: 1.5; }
+.gKesik { stroke: var(--uyari); stroke-width: 1; stroke-dasharray: 3 3; }
+.gNokta { fill: var(--uyari); }
+.gAlan { fill: rgba(22, 129, 79, .28); stroke: var(--vurgu); stroke-width: 1.5; stroke-linejoin: round; }
+.gMerkez { stroke: var(--uyari); stroke-width: 2; }
+.gMerkezYazi { font-size: 12px; font-weight: 700; fill: var(--uyari); stroke: #fff; stroke-width: 3px; paint-order: stroke; }
 .sonucDeger { font-size: 17px !important; font-weight: 750; color: var(--uyari); }
 .istasyonAd { font-weight: 700; font-size: 13.5px !important; margin-top: 10px !important; }
 .istasyonAd span { font-weight: 500; color: var(--ikincil); margin-left: 6px; }

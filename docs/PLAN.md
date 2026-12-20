@@ -50,14 +50,14 @@ Bir maddeye başlarken `Kim` sütununa adını yaz, durumu güncelle: `-` bekliy
 |---|---|---|---|
 | 5.1 | Kontrol paneli: rota, mevsim, başlangıç şarjı, araç kapasitesi | symNistaken | bitti (ilk sürüm) |
 | 5.2 | Yükseklik profili + batarya (SOC) grafiği, araba konumuyla senkron | symNistaken | bitti (ilk sürüm) |
-| 5.3 | Anlık bulanık adımlar paneli (üyelikler, çalışan kurallar, durulaştırma) | symNistaken | metin hali var; üyelik/çıkış grafikleri eklenecek |
+| 5.3 | Anlık bulanık adımlar paneli (üyelikler, çalışan kurallar, durulaştırma) | symNistaken | bitti (üyelik ve çıkış/ağırlık merkezi grafikleriyle) |
 | 5.4 | Kış/yaz karşılaştırması | symNistaken | bitti (sonuç panelinde tablo) |
 | 5.5 | Yeni arayüz: tam ekran harita, yüzen paneller, uydu katmanı, 3B araba | symNistaken | bitti (ilk sürüm) |
 
 ### 6. Teslim
 | # | Görev | Kim | Durum |
 |---|---|---|---|
-| 6.1 | GitHub Pages'te yayınla | | - |
+| 6.1 | GitHub Pages'te yayınla | symNistaken | bitti: https://symnistaken.github.io/FuzzyMile/ |
 | 6.2 | Rapor (iki sistemin tasarımı, kurallar, örnek sonuçlar) | | - |
 | 6.3 | Elle çözülmüş örnekler (her iki sistem için) | | - |
 | 6.4 | Sunum slaytları | | - |
