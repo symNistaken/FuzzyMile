@@ -5,7 +5,7 @@ Bulanık mantık dersi projesi. Elektrikli bir araç seçilen rotada ilerlerken 
 1. **Tüketim sistemi:** hız, sıcaklık ve eğimden her rota parçasının tüketimini (kWh/100 km) tahmin eder. Batarya bu tüketime göre düşer.
 2. **Şarj kararı sistemi:** kalan batarya, sıradaki istasyona mesafe ve önündeki yolun zorluğundan şarj aciliyetini çıkarır (bekleyebilir / yakında şarj et / hemen şarj et).
 
-Arayüzde rota eğik (3B) bir haritada gösterilir; araba rotada animasyonla ilerler. Rota için tek bir ortalama sıcaklık seçilir (kış/yaz karşılaştırması).
+Kullanıcı 81 ilden başlangıç ve varış seçer. Rota eğik (3B) Türkiye haritasında gösterilir; 3B bir araba (three.js) rotada ilerler, kamera arabayı takip etmez. Rota için tek bir ortalama sıcaklık seçilir (kış/yaz karşılaştırması).
 
 Proje sınıfta sunulacak ve sınavda anlatılacak. Bu yüzden **açıklanabilirlik, süsten önemlidir**: her bulanık adım (bulanıklaştırma, kural gücü, birleştirme, durulaştırma) arayüzde görünür olmalı.
 
@@ -38,9 +38,11 @@ Bu repo 2-3 kişi tarafından, farklı bilgisayarlarda, her biri kendi Claude'uy
 ## Klasörler
 
 - `src/bulanik/` – bulanık motor ve iki sistemin tanımları
-- `src/harita/` – harita, 3B görünüm ve araba animasyonu
+- `src/harita/` – harita, 3B araba katmanı ve yedek görünüm
 - `src/arayuz/` – panel, grafikler, kontroller
-- `data/rotalar/` – hazır rota verileri (JSON), `tools/rota_olustur.mjs` ile üretilir
+- `src/rota/` – rota hesaplama (hazır rotalar ve tarayıcıda canlı hesaplama aynı kodu kullanır)
+- `data/` – `iller.json`, `istasyonlar.json`, `rotalar/` (hazır rotalar, `tools/rota_olustur.mjs` ile üretilir)
+- `assets/model/` – 3B araba modeli (Kenney, CC0)
 - `src/simulasyon.js` – rota simülasyonu (iki sistemi birbirine bağlar)
 - `docs/` – plan, kararlar, rapor, sınav örneği
 - `prototip/` – ilk sürüm (tek ekranlı menzil hesaplayıcı). Referans içindir; yeni kod `src/` altına yazılır.

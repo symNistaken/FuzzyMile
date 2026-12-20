@@ -1,20 +1,725 @@
-[
+{
+ "kaynak": "Güzergâh ve hız: OSRM / OpenStreetMap. Yükseklik: AWS Terrain Tiles (terrarium). İstasyonlar: EPDK şarj istasyonu listesi. © OpenStreetMap katkıcıları, ODbL.",
+ "rotalar": [
   {
-    "id": "istanbul-ankara",
-    "ad": "İstanbul – Ankara",
-    "aciklama": "Otoyol ağırlıklı uzun yol; Bolu Dağı geçişi.",
-    "uzunlukKm": 432.7
+   "bas": "İstanbul",
+   "bit": "Ankara",
+   "dosya": "istanbul__ankara.json",
+   "uzunlukKm": 443.9
   },
   {
-    "id": "bursa-uludag",
-    "ad": "Bursa – Uludağ",
-    "aciklama": "Kısa ama dik: yaklaşık 1.700 m tırmanış.",
-    "uzunlukKm": 32.8
+   "bas": "İstanbul",
+   "bit": "İzmir",
+   "dosya": "istanbul__izmir.json",
+   "uzunlukKm": 479.7
   },
   {
-    "id": "antalya-konya",
-    "ad": "Antalya – Konya",
-    "aciklama": "Toros Dağları geçişi; deniz kıyısından 1.000 m üzerindeki ovaya.",
-    "uzunlukKm": 266.3
+   "bas": "İstanbul",
+   "bit": "Bursa",
+   "dosya": "istanbul__bursa.json",
+   "uzunlukKm": 163.7
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Antalya",
+   "dosya": "istanbul__antalya.json",
+   "uzunlukKm": 676
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Konya",
+   "dosya": "istanbul__konya.json",
+   "uzunlukKm": 700
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Adana",
+   "dosya": "istanbul__adana.json",
+   "uzunlukKm": 924.7
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Gaziantep",
+   "dosya": "istanbul__gaziantep.json",
+   "uzunlukKm": 1141.2
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Kayseri",
+   "dosya": "istanbul__kayseri.json",
+   "uzunlukKm": 775.7
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Samsun",
+   "dosya": "istanbul__samsun.json",
+   "uzunlukKm": 731.9
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Trabzon",
+   "dosya": "istanbul__trabzon.json",
+   "uzunlukKm": 1060.6
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Eskişehir",
+   "dosya": "istanbul__eskisehir.json",
+   "uzunlukKm": 282
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Diyarbakır",
+   "dosya": "istanbul__diyarbakir.json",
+   "uzunlukKm": 1443.9
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Erzurum",
+   "dosya": "istanbul__erzurum.json",
+   "uzunlukKm": 1230.4
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Van",
+   "dosya": "istanbul__van.json",
+   "uzunlukKm": 1524.8
+  },
+  {
+   "bas": "İstanbul",
+   "bit": "Edirne",
+   "dosya": "istanbul__edirne.json",
+   "uzunlukKm": 239
+  },
+  {
+   "bas": "Ankara",
+   "bit": "İzmir",
+   "dosya": "ankara__izmir.json",
+   "uzunlukKm": 588.8
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Bursa",
+   "dosya": "ankara__bursa.json",
+   "uzunlukKm": 487.4
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Antalya",
+   "dosya": "ankara__antalya.json",
+   "uzunlukKm": 536.6
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Konya",
+   "dosya": "ankara__konya.json",
+   "uzunlukKm": 270.5
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Adana",
+   "dosya": "ankara__adana.json",
+   "uzunlukKm": 495.2
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Gaziantep",
+   "dosya": "ankara__gaziantep.json",
+   "uzunlukKm": 711.7
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Kayseri",
+   "dosya": "ankara__kayseri.json",
+   "uzunlukKm": 346.2
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Samsun",
+   "dosya": "ankara__samsun.json",
+   "uzunlukKm": 404.6
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Trabzon",
+   "dosya": "ankara__trabzon.json",
+   "uzunlukKm": 733.3
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Eskişehir",
+   "dosya": "ankara__eskisehir.json",
+   "uzunlukKm": 233.5
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Diyarbakır",
+   "dosya": "ankara__diyarbakir.json",
+   "uzunlukKm": 1014.4
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Erzurum",
+   "dosya": "ankara__erzurum.json",
+   "uzunlukKm": 873.7
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Van",
+   "dosya": "ankara__van.json",
+   "uzunlukKm": 1243
+  },
+  {
+   "bas": "Ankara",
+   "bit": "Edirne",
+   "dosya": "ankara__edirne.json",
+   "uzunlukKm": 687.2
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Bursa",
+   "dosya": "izmir__bursa.json",
+   "uzunlukKm": 345.6
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Antalya",
+   "dosya": "izmir__antalya.json",
+   "uzunlukKm": 461.4
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Konya",
+   "dosya": "izmir__konya.json",
+   "uzunlukKm": 557.5
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Adana",
+   "dosya": "izmir__adana.json",
+   "uzunlukKm": 895.8
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Gaziantep",
+   "dosya": "izmir__gaziantep.json",
+   "uzunlukKm": 1112.3
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Kayseri",
+   "dosya": "izmir__kayseri.json",
+   "uzunlukKm": 903.4
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Samsun",
+   "dosya": "izmir__samsun.json",
+   "uzunlukKm": 1090.9
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Trabzon",
+   "dosya": "izmir__trabzon.json",
+   "uzunlukKm": 1419.6
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Eskişehir",
+   "dosya": "izmir__eskisehir.json",
+   "uzunlukKm": 415.8
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Diyarbakır",
+   "dosya": "izmir__diyarbakir.json",
+   "uzunlukKm": 1415
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Erzurum",
+   "dosya": "izmir__erzurum.json",
+   "uzunlukKm": 1589.4
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Van",
+   "dosya": "izmir__van.json",
+   "uzunlukKm": 1800.3
+  },
+  {
+   "bas": "İzmir",
+   "bit": "Edirne",
+   "dosya": "izmir__edirne.json",
+   "uzunlukKm": 543.5
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Antalya",
+   "dosya": "bursa__antalya.json",
+   "uzunlukKm": 544.1
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Konya",
+   "dosya": "bursa__konya.json",
+   "uzunlukKm": 491.9
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Adana",
+   "dosya": "bursa__adana.json",
+   "uzunlukKm": 848.9
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Gaziantep",
+   "dosya": "bursa__gaziantep.json",
+   "uzunlukKm": 1065.4
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Kayseri",
+   "dosya": "bursa__kayseri.json",
+   "uzunlukKm": 699.9
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Samsun",
+   "dosya": "bursa__samsun.json",
+   "uzunlukKm": 769.3
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Trabzon",
+   "dosya": "bursa__trabzon.json",
+   "uzunlukKm": 1098
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Eskişehir",
+   "dosya": "bursa__eskisehir.json",
+   "uzunlukKm": 150.1
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Diyarbakır",
+   "dosya": "bursa__diyarbakir.json",
+   "uzunlukKm": 1368.1
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Erzurum",
+   "dosya": "bursa__erzurum.json",
+   "uzunlukKm": 1267.7
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Van",
+   "dosya": "bursa__van.json",
+   "uzunlukKm": 1562.2
+  },
+  {
+   "bas": "Bursa",
+   "bit": "Edirne",
+   "dosya": "bursa__edirne.json",
+   "uzunlukKm": 394.7
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Konya",
+   "dosya": "antalya__konya.json",
+   "uzunlukKm": 267.1
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Adana",
+   "dosya": "antalya__adana.json",
+   "uzunlukKm": 540.9
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Gaziantep",
+   "dosya": "antalya__gaziantep.json",
+   "uzunlukKm": 757.4
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Kayseri",
+   "dosya": "antalya__kayseri.json",
+   "uzunlukKm": 568.4
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Samsun",
+   "dosya": "antalya__samsun.json",
+   "uzunlukKm": 853.1
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Trabzon",
+   "dosya": "antalya__trabzon.json",
+   "uzunlukKm": 1181.8
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Eskişehir",
+   "dosya": "antalya__eskisehir.json",
+   "uzunlukKm": 416.4
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Diyarbakır",
+   "dosya": "antalya__diyarbakir.json",
+   "uzunlukKm": 1060.1
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Erzurum",
+   "dosya": "antalya__erzurum.json",
+   "uzunlukKm": 1197.8
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Van",
+   "dosya": "antalya__van.json",
+   "uzunlukKm": 1461.2
+  },
+  {
+   "bas": "Antalya",
+   "bit": "Edirne",
+   "dosya": "antalya__edirne.json",
+   "uzunlukKm": 916.1
+  },
+  {
+   "bas": "Konya",
+   "bit": "Adana",
+   "dosya": "konya__adana.json",
+   "uzunlukKm": 343.5
+  },
+  {
+   "bas": "Konya",
+   "bit": "Gaziantep",
+   "dosya": "konya__gaziantep.json",
+   "uzunlukKm": 560
+  },
+  {
+   "bas": "Konya",
+   "bit": "Kayseri",
+   "dosya": "konya__kayseri.json",
+   "uzunlukKm": 303.5
+  },
+  {
+   "bas": "Konya",
+   "bit": "Samsun",
+   "dosya": "konya__samsun.json",
+   "uzunlukKm": 588.1
+  },
+  {
+   "bas": "Konya",
+   "bit": "Trabzon",
+   "dosya": "konya__trabzon.json",
+   "uzunlukKm": 916.8
+  },
+  {
+   "bas": "Konya",
+   "bit": "Eskişehir",
+   "dosya": "konya__eskisehir.json",
+   "uzunlukKm": 341.7
+  },
+  {
+   "bas": "Konya",
+   "bit": "Diyarbakır",
+   "dosya": "konya__diyarbakir.json",
+   "uzunlukKm": 862.7
+  },
+  {
+   "bas": "Konya",
+   "bit": "Erzurum",
+   "dosya": "konya__erzurum.json",
+   "uzunlukKm": 932.9
+  },
+  {
+   "bas": "Konya",
+   "bit": "Van",
+   "dosya": "konya__van.json",
+   "uzunlukKm": 1200.3
+  },
+  {
+   "bas": "Konya",
+   "bit": "Edirne",
+   "dosya": "konya__edirne.json",
+   "uzunlukKm": 945.3
+  },
+  {
+   "bas": "Adana",
+   "bit": "Gaziantep",
+   "dosya": "adana__gaziantep.json",
+   "uzunlukKm": 223.3
+  },
+  {
+   "bas": "Adana",
+   "bit": "Kayseri",
+   "dosya": "adana__kayseri.json",
+   "uzunlukKm": 306.9
+  },
+  {
+   "bas": "Adana",
+   "bit": "Samsun",
+   "dosya": "adana__samsun.json",
+   "uzunlukKm": 723.4
+  },
+  {
+   "bas": "Adana",
+   "bit": "Trabzon",
+   "dosya": "adana__trabzon.json",
+   "uzunlukKm": 945.5
+  },
+  {
+   "bas": "Adana",
+   "bit": "Eskişehir",
+   "dosya": "adana__eskisehir.json",
+   "uzunlukKm": 704.8
+  },
+  {
+   "bas": "Adana",
+   "bit": "Diyarbakır",
+   "dosya": "adana__diyarbakir.json",
+   "uzunlukKm": 526
+  },
+  {
+   "bas": "Adana",
+   "bit": "Erzurum",
+   "dosya": "adana__erzurum.json",
+   "uzunlukKm": 836.4
+  },
+  {
+   "bas": "Adana",
+   "bit": "Van",
+   "dosya": "adana__van.json",
+   "uzunlukKm": 927.2
+  },
+  {
+   "bas": "Adana",
+   "bit": "Edirne",
+   "dosya": "adana__edirne.json",
+   "uzunlukKm": 1173.4
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Kayseri",
+   "dosya": "gaziantep__kayseri.json",
+   "uzunlukKm": 330.3
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Samsun",
+   "dosya": "gaziantep__samsun.json",
+   "uzunlukKm": 701.6
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Trabzon",
+   "dosya": "gaziantep__trabzon.json",
+   "uzunlukKm": 774.8
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Eskişehir",
+   "dosya": "gaziantep__eskisehir.json",
+   "uzunlukKm": 918.1
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Diyarbakır",
+   "dosya": "gaziantep__diyarbakir.json",
+   "uzunlukKm": 311.9
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Erzurum",
+   "dosya": "gaziantep__erzurum.json",
+   "uzunlukKm": 622.3
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Van",
+   "dosya": "gaziantep__van.json",
+   "uzunlukKm": 713
+  },
+  {
+   "bas": "Gaziantep",
+   "bit": "Edirne",
+   "dosya": "gaziantep__edirne.json",
+   "uzunlukKm": 1386.7
+  },
+  {
+   "bas": "Kayseri",
+   "bit": "Samsun",
+   "dosya": "kayseri__samsun.json",
+   "uzunlukKm": 449.5
+  },
+  {
+   "bas": "Kayseri",
+   "bit": "Trabzon",
+   "dosya": "kayseri__trabzon.json",
+   "uzunlukKm": 641.6
+  },
+  {
+   "bas": "Kayseri",
+   "bit": "Eskişehir",
+   "dosya": "kayseri__eskisehir.json",
+   "uzunlukKm": 552.3
+  },
+  {
+   "bas": "Kayseri",
+   "bit": "Diyarbakır",
+   "dosya": "kayseri__diyarbakir.json",
+   "uzunlukKm": 564.7
+  },
+  {
+   "bas": "Kayseri",
+   "bit": "Erzurum",
+   "dosya": "kayseri__erzurum.json",
+   "uzunlukKm": 632.3
+  },
+  {
+   "bas": "Kayseri",
+   "bit": "Van",
+   "dosya": "kayseri__van.json",
+   "uzunlukKm": 897.9
+  },
+  {
+   "bas": "Kayseri",
+   "bit": "Edirne",
+   "dosya": "kayseri__edirne.json",
+   "uzunlukKm": 1020.9
+  },
+  {
+   "bas": "Samsun",
+   "bit": "Trabzon",
+   "dosya": "samsun__trabzon.json",
+   "uzunlukKm": 327.4
+  },
+  {
+   "bas": "Samsun",
+   "bit": "Eskişehir",
+   "dosya": "samsun__eskisehir.json",
+   "uzunlukKm": 652.7
+  },
+  {
+   "bas": "Samsun",
+   "bit": "Diyarbakır",
+   "dosya": "samsun__diyarbakir.json",
+   "uzunlukKm": 781.6
+  },
+  {
+   "bas": "Samsun",
+   "bit": "Erzurum",
+   "dosya": "samsun__erzurum.json",
+   "uzunlukKm": 553.9
+  },
+  {
+   "bas": "Samsun",
+   "bit": "Van",
+   "dosya": "samsun__van.json",
+   "uzunlukKm": 927.6
+  },
+  {
+   "bas": "Samsun",
+   "bit": "Edirne",
+   "dosya": "samsun__edirne.json",
+   "uzunlukKm": 975.2
+  },
+  {
+   "bas": "Trabzon",
+   "bit": "Eskişehir",
+   "dosya": "trabzon__eskisehir.json",
+   "uzunlukKm": 981.8
+  },
+  {
+   "bas": "Trabzon",
+   "bit": "Diyarbakır",
+   "dosya": "trabzon__diyarbakir.json",
+   "uzunlukKm": 600.3
+  },
+  {
+   "bas": "Trabzon",
+   "bit": "Erzurum",
+   "dosya": "trabzon__erzurum.json",
+   "uzunlukKm": 292.5
+  },
+  {
+   "bas": "Trabzon",
+   "bit": "Van",
+   "dosya": "trabzon__van.json",
+   "uzunlukKm": 666.2
+  },
+  {
+   "bas": "Trabzon",
+   "bit": "Edirne",
+   "dosya": "trabzon__edirne.json",
+   "uzunlukKm": 1304.2
+  },
+  {
+   "bas": "Eskişehir",
+   "bit": "Diyarbakır",
+   "dosya": "eskisehir__diyarbakir.json",
+   "uzunlukKm": 1218
+  },
+  {
+   "bas": "Eskişehir",
+   "bit": "Erzurum",
+   "dosya": "eskisehir__erzurum.json",
+   "uzunlukKm": 1119.9
+  },
+  {
+   "bas": "Eskişehir",
+   "bit": "Van",
+   "dosya": "eskisehir__van.json",
+   "uzunlukKm": 1446.6
+  },
+  {
+   "bas": "Eskişehir",
+   "bit": "Edirne",
+   "dosya": "eskisehir__edirne.json",
+   "uzunlukKm": 520.7
+  },
+  {
+   "bas": "Diyarbakır",
+   "bit": "Erzurum",
+   "dosya": "diyarbakir__erzurum.json",
+   "uzunlukKm": 313.5
+  },
+  {
+   "bas": "Diyarbakır",
+   "bit": "Van",
+   "dosya": "diyarbakir__van.json",
+   "uzunlukKm": 404.2
+  },
+  {
+   "bas": "Diyarbakır",
+   "bit": "Edirne",
+   "dosya": "diyarbakir__edirne.json",
+   "uzunlukKm": 1690.6
+  },
+  {
+   "bas": "Erzurum",
+   "bit": "Van",
+   "dosya": "erzurum__van.json",
+   "uzunlukKm": 376
+  },
+  {
+   "bas": "Erzurum",
+   "bit": "Edirne",
+   "dosya": "erzurum__edirne.json",
+   "uzunlukKm": 1474.3
+  },
+  {
+   "bas": "Van",
+   "bit": "Edirne",
+   "dosya": "van__edirne.json",
+   "uzunlukKm": 1768.5
   }
-]
+ ]
+}

@@ -7,8 +7,9 @@ const B = 0, YK = 1, H = 2; // Bekleyebilir, Yakında şarj et, Hemen şarj et
 // KURALLAR[batarya][mesafe][zorluk]
 // Sıralar: batarya (Düşük, Orta, Yüksek), sıradaki istasyona mesafe (Yakın, Orta, Uzak), yol zorluğu (Kolay, Normal, Zor).
 const KURALLAR = [
-  // Batarya düşük: sıradaki istasyon yakın ve yol kolay değilse hemen şarj.
-  [[YK, YK, H], [H, H, H], [H, H, H]],
+  // Batarya düşük: her durumda hemen şarj. Sıradaki istasyon yakın olsa bile ona güvenip beklemek risklidir
+  // (dolu ya da arızalı olabilir); ayrıca "yakında" kararı her istasyonda yeniden ertelenip araç yolda kalıyordu.
+  [[H, H, H], [H, H, H], [H, H, H]],
   // Batarya orta: karar mesafeye ve yola bağlı.
   [[B, B, YK], [B, YK, H], [YK, H, H]],
   // Batarya yüksek: ancak uzun ve zor bir yol varsa şarjı düşün.

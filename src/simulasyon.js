@@ -5,6 +5,8 @@ import { sarj, SARJ_ESIGI } from "./bulanik/sarj.js";
 const zorlukAraligi = sarj.girdiler[2].aralik;
 
 // ayar = { sicaklik (°C), baslangicSoc (%), kapasite (kWh), sarjGucu (kW), hedefSoc (%) }
+// Şarj normalde hedefSoc'a (%80) kadar yapılır; sıradaki istasyona varmak için daha fazlası gerekiyorsa
+// (1. sistemin tahminine göre gereken enerji + %10 yedek) en fazla %100'e kadar doldurulur.
 export function simuleEt(rota, ayar) {
   const { sicaklik, baslangicSoc, kapasite, sarjGucu = 50, hedefSoc = 80 } = ayar;
 
@@ -33,21 +35,24 @@ export function simuleEt(rota, ayar) {
     while (siradaki < istasyonlar.length && istasyonlar[siradaki].km < p.km1) {
       const ist = istasyonlar[siradaki];
       const sonrakiKm = siradaki + 1 < istasyonlar.length ? istasyonlar[siradaki + 1].km : rota.uzunlukKm;
+      const yolTuketimi = ortalamaTuketim(ist.km, sonrakiKm);
       const girdi = {
         batarya: soc,
         mesafe: sonrakiKm - ist.km,
-        zorluk: Math.min(zorlukAraligi[1], Math.max(zorlukAraligi[0], ortalamaTuketim(ist.km, sonrakiKm))),
+        zorluk: Math.min(zorlukAraligi[1], Math.max(zorlukAraligi[0], yolTuketimi)),
       };
       const karar = sarj.cikarim(girdi);
-      const durdu = karar.sonuc >= SARJ_ESIGI && soc < hedefSoc;
+      const gereken = yolTuketimi * girdi.mesafe / 100 / kapasite * 100 + 10;
+      const hedef = Math.min(100, Math.max(hedefSoc, gereken));
+      const durdu = karar.sonuc >= SARJ_ESIGI && soc < hedef;
       const olay = { tip: "istasyon", km: ist.km, istasyon: ist, girdi, karar, durdu, sonrakiKm, socOnce: soc, socSonra: soc, sureSaat: 0 };
       if (durdu) {
-        const enerji = (hedefSoc - soc) / 100 * kapasite;
+        const enerji = (hedef - soc) / 100 * kapasite;
         olay.sureSaat = enerji / sarjGucu;
-        olay.socSonra = hedefSoc;
+        olay.socSonra = hedef;
         saat += olay.sureSaat;
         sarjKwh += enerji;
-        soc = hedefSoc;
+        soc = hedef;
       }
       olaylar.push(olay);
       siradaki++;

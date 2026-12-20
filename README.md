@@ -2,7 +2,7 @@
 
 Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlayıcı. Bulanık Mantık dersi projesi. Adı "The Green Mile" filminden esinlenir: bulanık mantıkla gidilen her mil.
 
-Seçilen rotada araç harita üzerinde ilerler. Bir bulanık sistem her yol parçasında tüketimi tahmin eder, ikinci bir bulanık sistem kalan bataryaya ve önündeki yola bakarak ne zaman şarj edilmesi gerektiğine karar verir.
+Türkiye'nin 81 ilinden başlangıç ve varış seçilir; 3B bir araba Türkiye haritası üzerinde rotayı izler. Bir bulanık sistem her yol parçasında tüketimi tahmin eder, ikinci bir bulanık sistem kalan bataryaya ve önündeki yola bakarak ne zaman şarj edilmesi gerektiğine karar verir.
 
 ## Çalıştırma
 
@@ -14,15 +14,17 @@ Sonra tarayıcıda `http://localhost:8000` adresini açın. (ES modülleri kulla
 
 Harita internet ister. İnternet yoksa uygulama sade bir kuşbakışı görünüme geçer; bunu önceden denemek için `http://localhost:8000/?yedek` açın.
 
-Rota dosyalarını yeniden üretmek için (internet gerekir): `node tools/rota_olustur.mjs`
+16 büyük şehir arasındaki rotalar hazırdır ve internetsiz çalışır; diğer il çiftleri internet varsa canlı hesaplanır. Hazır rotaları yeniden üretmek için (internet gerekir): `node tools/rota_olustur.mjs`. Şarj istasyonu listesini EPDK'dan yenilemek için: `node tools/istasyon_guncelle.mjs` (sonra rotaların istasyonlarını yenilemek için `rota_olustur.mjs`'yi tekrar çalıştırın).
 
 ## Klasörler
 
 - `src/bulanik/` – bulanık motor (`motor.js`), tüketim sistemi, şarj kararı sistemi
 - `src/simulasyon.js` – rota boyunca batarya ve şarj kararları
-- `src/harita/` – 3B harita ve yedek görünüm
+- `src/harita/` – harita, 3B araba ve yedek görünüm
 - `src/arayuz/` – yükseklik/batarya grafiği, çıkarım adımları paneli
-- `data/rotalar/` – hazır rotalar
+- `src/rota/` – rota hesaplama (hazır ve canlı ortak), yükseklik okuma
+- `data/` – il merkezleri, şarj istasyonları, hazır rotalar
+- `assets/model/` – 3B araba modeli (Kenney Car Kit, CC0)
 - `tools/` – rota üretme betiği
 
 ## Belgeler

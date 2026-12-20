@@ -33,7 +33,7 @@ Alınan tasarım kararları ve gerekçeleri. Yeni karar en alta, tarihle eklenir
 - Girdiler: **Batarya** (%, düşük/orta/yüksek), **Sıradaki istasyon** (km, yakın/orta/uzak; son istasyondan sonra hedefe olan mesafe), **Yol zorluğu** (kWh/100 km, kolay/normal/zor). Yol zorluğu, bu istasyondan sıradakine kadar 1. sistemin tahmin ettiği ortalama tüketimdir: iki sistem zincirleme çalışır.
 - Çıkış: **Şarj aciliyeti** 0–100 (bekleyebilir / yakında şarj et / hemen şarj et). 27 kural elle yazıldı (`src/bulanik/sarj.js`).
 - Karar: aciliyet ≥ 55 ise durulur. "Yakında" kümesinin tepesi 50 olduğu için eşik biraz üstünde seçildi; karar "hemen"e kaydığında durulur.
-- Şarj: %80'e kadar, 50 kW sabit güçle (süre = enerji / güç). Basit tutmak için şarj eğrisi modellenmedi.
+- Şarj: %80'e kadar (uzun boşluk varsa daha fazla, aşağıya bakın), 50 kW sabit güçle (süre = enerji / güç). Basit tutmak için şarj eğrisi modellenmedi.
 
 ### Harita
 - MapLibre GL JS 6.23 (ESM, unpkg'den `import()` ile), altlık stil OpenFreeMap "liberty", arazi Mapterhorn (terrarium, anahtarsız). Eğim (pitch) ~60°, arazi abartısı 1,4.
@@ -45,7 +45,24 @@ Alınan tasarım kararları ve gerekçeleri. Yeni karar en alta, tarihle eklenir
 - DEM yüzey yüksekliğidir: tünel ve viyadüklerde hesaplanan eğim gerçek yol eğiminden sapabilir.
 - OSRM hızları yol türüne göre tahmini serbest akış hızlarıdır; trafik yoktur.
 
+## 2026-12-20 – Şehirler arası rotalar, 3B araba, yeni arayüz
+
+Kullanıcı geri bildirimi: sabit 3 rota yerine şehirler arası yolculuk; arkadan takip eden kamera yerine Türkiye haritası üstünde giden 3B araba; daha detaylı harita; arayüz baştan.
+
+- **Şehirler:** 81 il merkezi seçilebilir (`data/iller.json`, konumlar OpenStreetMap'ten; Elazığ elle eklendi).
+- **Hazır + canlı rota:** 16 büyük şehir arasındaki 120 rota önceden hesaplanıp `data/rotalar/` altına konur (internetsiz çalışır). Diğer il çiftleri, internet varsa tarayıcıda canlı hesaplanır. İki yol da aynı kodu kullanır: `src/rota/rotaHesapla.js`. Hazır rota ters yönde istenirse km'ler ve eğim işareti çevrilir (`rotaTersCevir`).
+- **Yükseklik kaynağı değişti:** Open-Meteo istek sınırı (429) yüzünden yükseklik artık AWS Terrain Tiles (terrarium PNG, zoom 9 ≈ 240 m) karolarından okunur. Tarayıcıda canvas, Node'da `tools/png.mjs` ile çözülür. Örnekleme 500 m, ±1 km kayan ortalama.
+- **İstasyonlar EPDK'dan:** İlk denemede OpenStreetMap kullanıldı (~1.300 istasyon), ama veri çok eksikti: Adana–Ankara arasında 500 km boyunca tek istasyon yoktu ve 120 rotanın yalnızca 38'inde araç kışın hedefe varabiliyordu. Bunun yerine EPDK'nın resmi listesi kullanılıyor (`https://apigateway.epdk.gov.tr/sarjIstasyonlari`, anahtarsız, 17.401 kayıt). Bunlardan yalnızca halka açık ve DC (hızlı) soketi olan 8.161 istasyon alındı, çünkü simülasyon 50 kW ile şarj ediyor. Üretmek için: `node tools/istasyon_guncelle.mjs`. Canlı rotada dış istasyon servisine istek atılmaz.
+- **Şarj kuralı değişti:** "Batarya düşük + sıradaki istasyon yakın + yol kolay/normal" kuralı önce "Yakında şarj et" idi, artık "Hemen şarj et". Sebep: "yakında" kümesinin tepesi 50, eşik ise 55; araç her istasyonda kararı bir sonrakine erteliyordu ve %5 bataryayla bile durmadan yolda kalıyordu (yazın 120 rotanın 6'sında). Gerekçe: batarya düşükken yakındaki istasyona güvenip beklemek risklidir, o istasyon dolu ya da arızalı olabilir. Böylece batarya düşük satırındaki 9 kuralın hepsi "Hemen" oldu.
+- **Uzun boşlukta %80'den fazla şarj:** Normalde %80'e kadar şarj edilir. Sıradaki istasyona varmak için daha fazlası gerekiyorsa (1. sistemin o yol için tahmin ettiği enerji + %10 yedek), en fazla %100'e kadar doldurulur. Van çevresinde 240 km'lik gerçek bir istasyon boşluğu var; kışın %80'le geçilemiyordu.
+- **Sonuç:** 120 hazır rotanın hepsinde araç kışın da yazın da hedefe varıyor (%90 başlangıç, 60 kWh).
+- **Eski 3 rota kaldırıldı** (Bursa–Uludağ dahil); yerlerini şehir çiftleri aldı.
+- **Harita takılması (test notu):** Tarayıcı sekmesi ya da paneli gizliyken tarayıcı animasyonu durdurur, harita karoları gelmez ve harita beyaz görünür. Bu uygulamanın hatası değil; sekme görünür olunca düzelir.
+- **Kamera:** Takip kamerası kaldırıldı. Rota seçilince harita rotayı ~45° eğik açıyla çerçeveler; kullanıcı fareyle döndürebilir.
+- **3B araba:** Kenney "Car Kit" sedan modeli (CC0, `assets/model/`), three.js 0.187 ile MapLibre özel katmanında çizilir. Ekranda sabit boyda (~54 px) tutulur; gerçek ölçekte Türkiye haritasında görünmezdi. three.js yüklenemezse düz bir işaretçi kullanılır.
+- **Harita:** OpenFreeMap liberty + Mapterhorn arazi (abartı 1,6) + gölgelendirme + gökyüzü/sis. "Uydu" düğmesi Sentinel-2 cloudless 2023 (EOX, CC BY-NC-SA 4.0; ticari olmayan ders projesi için uygun) katmanını açar.
+- **Arayüz:** Tam ekran harita; solda ayarlar ve sonuç, sağda açılıp kapanan bulanık mantık paneli (sekmeli: tüketim / şarj kararı), altta oynatıcı ve yükseklik/batarya grafiği. Sonuç bölümünde aynı rota için kış/bahar/yaz karşılaştırması.
+
 ## Açık sorular
 
 - Arayüzde üyelik fonksiyonu grafikleri (prototipteki gibi) şarj sistemi için de gösterilsin mi?
-- Kış/yaz karşılaştırması yan yana mı gösterilsin, yoksa sırayla mı?
