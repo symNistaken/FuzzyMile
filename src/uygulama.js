@@ -3,7 +3,8 @@ import { simuleEt } from "./simulasyon.js";
 import { tuketim } from "./bulanik/tuketim.js";
 import { sarj, SARJ_ESIGI } from "./bulanik/sarj.js";
 import { rotaKaynagiKur } from "./rota/rotaKaynagi.js";
-import { saglikKontrolu, yerAra } from "./rota/yerArama.js";
+import { saglikKontrolu } from "./rota/yerArama.js";
+import { yerSeciciKur } from "./arayuz/yerSecici.js";
 import { haritaKur } from "./harita/harita.js";
 import { yedekKur } from "./harita/yedek.js";
 import { profilKur } from "./arayuz/profil.js";
@@ -16,8 +17,9 @@ const MEVSIMLER = [["Kış", -2], ["Bahar", 15], ["Yaz", 28]];
 const SAGLIK_ARALIK_MS = 60000; // arama, rota ve yükseklik servislerinin canlı kontrol aralığı
 const YOLA_UZAK_KM = 3;         // seçilen nokta yola bundan uzaksa kullanıcı uyarılır
 
-const durum = { rota: null, sim: null, km: 0, oynuyor: false, bekleme: 0, sonOlay: -1, sonParca: -1, istek: 0 };
+const durum = { rota: null, sim: null, km: 0, oynuyor: false, bekleme: 0, sonOlay: -1, sonParca: -1, istek: 0, serbestKonum: false };
 let gorunum = null, kaynak = null;
+const secici = {}; // { bas, bit }: Nereden / Nereye yer seçicileri
 
 const profil = profilKur($("profil"), (km) => konumaGit(km));
 
@@ -182,7 +184,8 @@ function durumYaz(metin, tur = "") {
 }
 
 async function rotaYukle() {
-  const a = kaynak.yerler.get($("bas").value), b = kaynak.yerler.get($("bit").value);
+  const a = secici.bas.yer(), b = secici.bit.yer();
+  if (!a || !b) return;
   oynatDurdur(false);
   if (a.konum[0] === b.konum[0] && a.konum[1] === b.konum[1]) { durumYaz("Başlangıç ve varış farklı olmalı.", "hata"); return; }
   const istek = ++durum.istek;
@@ -204,69 +207,11 @@ async function rotaYukle() {
   }
 }
 
-// --- Serbest konum: servis sağlığı ve yer arama ---
+// --- Serbest konum: servis sağlığı ---
 async function saglikGuncelle() {
   const { serbestKonum } = await saglikKontrolu();
-  $("aramaKutusu").hidden = !serbestKonum;
-  $("aramaKapali").hidden = serbestKonum;
-  // Aranan yerler canlı rota ister: servisler kapalıyken seçilemez (zaten seçili olan, görünür kalır).
-  document.querySelectorAll(".ozelYer option").forEach((o) => { o.disabled = !serbestKonum; });
-}
-
-function aramaDurumYaz(metin, tur = "") {
-  $("aramaDurum").textContent = metin;
-  $("aramaDurum").className = `kucuk durum ${tur}`;
-}
-
-function yerSec(hedef, yer) {
-  const anahtar = kaynak.yerEkle(yer.ad, yer.konum);
-  for (const id of ["bas", "bit"]) {
-    const grup = document.querySelector(`#${id} .ozelYer`);
-    if (![...grup.children].some((o) => o.value === anahtar)) grup.append(new Option(yer.ad, anahtar));
-    grup.querySelectorAll("option").forEach((o) => { o.disabled = false; });
-  }
-  ozelGrupGoster();
-  $(hedef).value = anahtar;
-  rotaYukle();
-}
-
-function ozelGrupGoster() {
-  document.querySelectorAll(".ozelYer").forEach((g) => { g.hidden = g.children.length === 0; });
-}
-
-function sonuclariGoster(liste) {
-  const ul = $("aramaSonuc");
-  ul.replaceChildren();
-  for (const yer of liste) {
-    const ad = Object.assign(document.createElement("strong"), { textContent: yer.ad });
-    const ayrinti = Object.assign(document.createElement("small"), { textContent: yer.ayrinti, title: yer.ayrinti });
-    const secim = Object.assign(document.createElement("div"), { className: "secim" });
-    for (const [etiket, hedef] of [["Nereden", "bas"], ["Nereye", "bit"]]) {
-      const dugme = Object.assign(document.createElement("button"), { type: "button", textContent: etiket });
-      dugme.addEventListener("click", () => yerSec(hedef, yer));
-      secim.append(dugme);
-    }
-    const satir = document.createElement("li");
-    satir.append(ad, ayrinti, secim);
-    ul.append(satir);
-  }
-}
-
-async function aramaYap(olay) {
-  olay.preventDefault();
-  $("aramaDugme").disabled = true;
-  aramaDurumYaz("Aranıyor…", "yukleniyor");
-  try {
-    const liste = await yerAra($("aramaMetin").value);
-    sonuclariGoster(liste);
-    aramaDurumYaz(liste.length ? "Sonuçtan başlangıç ya da varışı seçin." : "Sonuç bulunamadı.");
-  } catch (h) {
-    $("aramaSonuc").replaceChildren();
-    aramaDurumYaz(h.message, "hata");
-    saglikGuncelle();
-  } finally {
-    $("aramaDugme").disabled = false;
-  }
+  durum.serbestKonum = serbestKonum;
+  $("aramaKapali").hidden = serbestKonum; // servisler kapalıyken yalnızca il önerileri çıkar
 }
 
 function sekmeSec(ad) {
@@ -277,12 +222,13 @@ function sekmeSec(ad) {
 async function basla() {
   kaynak = await rotaKaynagiKur();
   for (const id of ["bas", "bit"]) {
-    const ozel = Object.assign(document.createElement("optgroup"), { className: "ozelYer", label: "Aranan yerler", hidden: true });
-    $(id).replaceChildren(ozel, ...kaynak.iller.map((i) => new Option(i.il, i.il)));
+    secici[id] = yerSeciciKur({
+      girdi: $(id), liste: $(id + "Liste"), iller: kaynak.iller,
+      uzakAktif: () => durum.serbestKonum, secildi: rotaYukle, hata: saglikGuncelle,
+    });
   }
-  $("bas").value = "İstanbul";
-  $("bit").value = "Ankara";
-  $("aramaKutusu").addEventListener("submit", aramaYap);
+  secici.bas.ayarla(kaynak.ilYeri("İstanbul"));
+  secici.bit.ayarla(kaynak.ilYeri("Ankara"));
   saglikGuncelle();
   setInterval(saglikGuncelle, SAGLIK_ARALIK_MS);
   addEventListener("online", saglikGuncelle);
@@ -292,9 +238,12 @@ async function basla() {
   gorunum = (!yedekIstendi && (await haritaKur($("harita"), bosluk))) || yedekKur($("harita"), kaynak.iller);
   document.body.classList.toggle("yedekGorunum", gorunum.tur === "yedek");
 
-  $("bas").addEventListener("change", rotaYukle);
-  $("bit").addEventListener("change", rotaYukle);
-  $("degistir").addEventListener("click", () => { [$("bas").value, $("bit").value] = [$("bit").value, $("bas").value]; rotaYukle(); });
+  $("degistir").addEventListener("click", () => {
+    const [a, b] = [secici.bas.yer(), secici.bit.yer()];
+    secici.bas.ayarla(b);
+    secici.bit.ayarla(a);
+    rotaYukle();
+  });
 
   document.querySelectorAll("[data-sicaklik]").forEach((d) => d.addEventListener("click", () => {
     $("sicaklik").value = d.dataset.sicaklik;

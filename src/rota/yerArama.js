@@ -1,40 +1,47 @@
-// Serbest konum seçimi: OpenStreetMap arama (Nominatim) ve dış servislerin canlı sağlık kontrolü.
-// Servisler ücretsiz ve anahtarsızdır, garantisi yoktur: sağlık kontrolü başarısız olursa arayüz yalnızca il seçimini gösterir.
+// Serbest konum seçimi: OpenStreetMap verisiyle yer arama (Photon) ve dış servislerin canlı sağlık kontrolü.
+// Photon, Nominatim'in aksine yazarken öneri (autocomplete) için yapılmış; yine de ücretsiz ve garantisiz bir servistir:
+// sağlık kontrolü başarısız olursa arayüz yalnızca il önerilerini gösterir.
 import { KARO_ADRESI } from "./yukseklik.js";
 
-const NOMINATIM = "https://nominatim.openstreetmap.org";
+const PHOTON = "https://photon.komoot.io/api/";
 const OSRM = "https://router.project-osrm.org";
 const ZAMAN_ASIMI_MS = 5000;
-const ARAMA_ARALIK_MS = 1100;  // Nominatim kullanım politikası: saniyede en fazla 1 istek
-const SONUC_SAYISI = 6;
+const UZAK_ONERI_SAYISI = 6;
+const IL_ONERI_SAYISI = 5;
 // Şarj istasyonu verisi (EPDK) yalnızca Türkiye'yi kapsar; sınırın dışındaki noktalar kabul edilmez.
 const TURKIYE = { enlemMin: 35.5, enlemMax: 42.3, boylamMin: 25.6, boylamMax: 44.9 };
 
 export const turkiyedeMi = (lon, lat) =>
   lat >= TURKIYE.enlemMin && lat <= TURKIYE.enlemMax && lon >= TURKIYE.boylamMin && lon <= TURKIYE.boylamMax;
 
-async function zamanAsimliGetir(adres, secenek = {}) {
+async function zamanAsimliGetir(adres, dis) {
   const kontrol = new AbortController();
   const zamanlayici = setTimeout(() => kontrol.abort(), ZAMAN_ASIMI_MS);
+  dis?.addEventListener("abort", () => kontrol.abort(), { once: true });
   try {
-    return await fetch(adres, { ...secenek, signal: kontrol.signal });
+    return await fetch(adres, { signal: kontrol.signal });
   } finally {
     clearTimeout(zamanlayici);
   }
 }
 
-async function ayakta(adres, dogrula = (y) => y.ok) {
+async function ayakta(adres) {
   try {
-    return dogrula(await zamanAsimliGetir(adres));
+    return (await zamanAsimliGetir(adres)).ok;
   } catch {
     return false;
   }
 }
 
+const photonAdresi = (sorgu, adet) => {
+  const { enlemMin, enlemMax, boylamMin, boylamMax } = TURKIYE;
+  return `${PHOTON}?q=${encodeURIComponent(sorgu)}&limit=${adet}&bbox=${boylamMin},${enlemMin},${boylamMax},${enlemMax}`;
+};
+
 // Serbest konum için üç servis de gerekir: arama, rota ve yükseklik karosu.
 export async function saglikKontrolu() {
   const [arama, rota, yukseklik] = await Promise.all([
-    ayakta(`${NOMINATIM}/status.php`),
+    ayakta(photonAdresi("ankara", 1)),
     ayakta(`${OSRM}/nearest/v1/driving/32.85,39.92`),
     ayakta(KARO_ADRESI(0, 0, 0)),
   ]);
@@ -49,32 +56,44 @@ export function koordinatCoz(metin) {
   return { enlem, boylam };
 }
 
-let sonIstek = 0;
-async function siraBekle() {
-  const bekle = sonIstek + ARAMA_ARALIK_MS - Date.now();
-  sonIstek = Math.max(Date.now(), sonIstek + ARAMA_ARALIK_MS);
-  if (bekle > 0) await new Promise((r) => setTimeout(r, bekle));
+// Türkçe harfleri ve büyük/küçük farkını yok sayan karşılaştırma metni: "İstanbul" ve "istanbul" aynıdır.
+export const sadelestir = (s) =>
+  s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+
+// İl merkezlerinden anında (internetsiz) öneri: önce başı eşleşenler, sonra içinde geçenler.
+export function ilOner(metin, iller) {
+  const q = sadelestir(metin.trim());
+  if (!q) return [];
+  const basi = [], icinde = [];
+  for (const i of iller) {
+    const ad = sadelestir(i.il);
+    if (ad.startsWith(q)) basi.push(i);
+    else if (ad.includes(q)) icinde.push(i);
+  }
+  return [...basi, ...icinde].slice(0, IL_ONERI_SAYISI)
+    .map((i) => ({ ad: i.il, ayrinti: "İl merkezi", konum: i.konum, il: true }));
 }
 
-const sonuc = (ad, ayrinti, lon, lat) => ({ ad, ayrinti, konum: [+lon.toFixed(5), +lat.toFixed(5)] });
+const oneri = (ad, ayrinti, lon, lat) => ({ ad, ayrinti, konum: [+lon.toFixed(5), +lat.toFixed(5)], il: false });
 
-// Metni yer listesine çevirir. Koordinatsa servise sormaz. Hata durumunda Error fırlatır.
-export async function yerAra(metin) {
-  const sorgu = metin.trim();
-  if (sorgu.length < 2) throw new Error("Aramak için en az 2 karakter yazın.");
+// Koordinat girildiyse tek öneri üretir (servise sormaz); Türkiye dışındaysa hata fırlatır. Koordinat değilse null.
+export function koordinatOnerisi(metin) {
+  const k = koordinatCoz(metin);
+  if (!k) return null;
+  if (!turkiyedeMi(k.boylam, k.enlem)) throw new Error("Koordinat Türkiye sınırları dışında (enlem, boylam sırasıyla yazın).");
+  return [oneri(`${k.enlem.toFixed(4)}, ${k.boylam.toFixed(4)}`, "Girilen koordinat", k.boylam, k.enlem)];
+}
 
-  const k = koordinatCoz(sorgu);
-  if (k) {
-    if (!turkiyedeMi(k.boylam, k.enlem)) throw new Error("Koordinat Türkiye sınırları dışında (enlem, boylam sırasıyla yazın).");
-    return [sonuc(`${k.enlem.toFixed(4)}, ${k.boylam.toFixed(4)}`, "Girilen koordinat", k.boylam, k.enlem)];
-  }
-
-  await siraBekle();
-  const adres = `${NOMINATIM}/search?format=jsonv2&limit=${SONUC_SAYISI}&countrycodes=tr&accept-language=tr&q=${encodeURIComponent(sorgu)}`;
-  const y = await zamanAsimliGetir(adres);
+// Photon'dan yer önerileri. Hata durumunda Error fırlatır; `sinyal` ile iptal edilebilir.
+export async function yerAra(metin, sinyal) {
+  const y = await zamanAsimliGetir(photonAdresi(metin.trim(), UZAK_ONERI_SAYISI), sinyal);
   if (!y.ok) throw new Error(`Arama servisi yanıt vermedi (${y.status})`);
-  const liste = await y.json();
-  return liste
-    .map((r) => sonuc(r.name || r.display_name.split(",")[0], r.display_name, Number(r.lon), Number(r.lat)))
-    .filter((r) => turkiyedeMi(...r.konum));
+  const { features = [] } = await y.json();
+  return features
+    .filter((f) => f.properties?.name && turkiyedeMi(...f.geometry.coordinates))
+    .map((f) => {
+      const p = f.properties;
+      const ayrinti = [p.district ?? p.city, p.state].filter((s, i, d) => s && s !== p.name && d.indexOf(s) === i).join(", ");
+      return oneri(p.name, ayrinti || p.country || "", ...f.geometry.coordinates);
+    });
 }

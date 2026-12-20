@@ -18,8 +18,7 @@ export async function rotaKaynagiKur() {
   let yukseklikOku = null;
   const canliOnbellek = new Map();
 
-  const ilYeri = (i) => ({ ad: i.il, konum: i.konum, il: true });
-  const yerler = new Map(iller.map((i) => [i.il, ilYeri(i)]));
+  const ilYerleri = new Map(iller.map((i) => [i.il, { ad: i.il, konum: i.konum, il: true }]));
 
   function hazirKayit(a, b) {
     if (!a.il || !b.il) return null;
@@ -48,12 +47,5 @@ export async function rotaKaynagiKur() {
     return canliOnbellek.get(anahtar);
   }
 
-  // Aranan bir yeri seçilebilir hale getirir; aynı konum bir daha eklenmez.
-  function yerEkle(ad, konum) {
-    const anahtar = `ozel:${konum}`;
-    if (!yerler.has(anahtar)) yerler.set(anahtar, { ad, konum, il: false });
-    return anahtar;
-  }
-
-  return { iller, yerler, yerEkle, hazirMi, getir, kaynakMetni: dizin.kaynak };
+  return { iller, ilYeri: (ad) => ilYerleri.get(ad), hazirMi, getir, kaynakMetni: dizin.kaynak };
 }

@@ -22,23 +22,21 @@
     </header>
 
     <section>
-      <div class="sehirler">
-        <label>Nereden<select id="bas"></select></label>
+      <div class="yerler">
+        <div class="yerAlani">
+          <label for="bas">Nereden</label>
+          <input id="bas" class="yerGirdi" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="basListe" autocomplete="off" spellcheck="false" placeholder="İl, ilçe, yer ya da enlem, boylam">
+          <ul id="basListe" class="oneriler" role="listbox" aria-label="Nereden önerileri" hidden></ul>
+        </div>
         <button id="degistir" type="button" class="ikon" title="Yönü değiştir" aria-label="Başlangıç ve varışı değiştir">⇅</button>
-        <label>Nereye<select id="bit"></select></label>
+        <div class="yerAlani">
+          <label for="bit">Nereye</label>
+          <input id="bit" class="yerGirdi" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bitListe" autocomplete="off" spellcheck="false" placeholder="İl, ilçe, yer ya da enlem, boylam">
+          <ul id="bitListe" class="oneriler" role="listbox" aria-label="Nereye önerileri" hidden></ul>
+        </div>
       </div>
       <p id="rotaDurum" class="kucuk durum"></p>
-
-      <form id="aramaKutusu" class="arama" role="search" hidden>
-        <label class="etiket" for="aramaMetin">Yer ara (OpenStreetMap)</label>
-        <div class="aramaSatir">
-          <input id="aramaMetin" type="search" placeholder="İlçe, mahalle, yer ya da enlem, boylam" autocomplete="off">
-          <button id="aramaDugme" type="submit">Ara</button>
-        </div>
-        <ul id="aramaSonuc" class="aramaSonuc"></ul>
-        <p id="aramaDurum" class="kucuk durum"></p>
-      </form>
-      <p id="aramaKapali" class="kucuk" hidden>Yer arama şu an kullanılamıyor (arama, rota ya da yükseklik servisi yanıt vermiyor). Yalnızca iller seçilebilir; servisler geri gelince arama otomatik açılır.</p>
+      <p id="aramaKapali" class="kucuk" hidden>Yer arama şu an kullanılamıyor (arama, rota ya da yükseklik servisi yanıt vermiyor); yalnızca iller önerilir. Servisler geri gelince arama otomatik açılır.</p>
     </section>
 
     <section>
@@ -65,7 +63,7 @@
     </section>
 
     <footer class="kucuk">
-      Harita: OpenFreeMap, © OpenStreetMap katkıcıları. Arazi: Mapterhorn. Uydu: Sentinel-2 cloudless © EOX. Rota: OSRM, AWS Terrain Tiles. Yer arama: Nominatim (OpenStreetMap). Şarj istasyonları: EPDK. 3B araba: Kenney (CC0).
+      Harita: OpenFreeMap, © OpenStreetMap katkıcıları. Arazi: Mapterhorn. Uydu: Sentinel-2 cloudless © EOX. Rota: OSRM, AWS Terrain Tiles. Yer arama: Photon (OpenStreetMap). Şarj istasyonları: EPDK. 3B araba: Kenney (CC0).
       Kurallar ders projesi için seçilmiş örnek değerlerdir; gerçek bir araçla kalibre edilmemiştir.
       <nav class="belgeler"><a href="sunum/">Sunum slaytları</a> · <a href="https://github.com/symNistaken/FuzzyMile/blob/main/docs/RAPOR.md">Rapor</a> · <a href="https://github.com/symNistaken/FuzzyMile/blob/main/docs/SINAV_ORNEKLERI.md">Elle çözülmüş örnekler</a></nav>
     </footer>
