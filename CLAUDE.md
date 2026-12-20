@@ -1,4 +1,4 @@
-# BulanikYol
+# FuzzyMile
 
 Bulanık mantık dersi projesi. Elektrikli bir araç seçilen rotada ilerlerken iki bulanık sistem çalışır:
 

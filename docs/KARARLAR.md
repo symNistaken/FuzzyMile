@@ -4,6 +4,7 @@ Alınan tasarım kararları ve gerekçeleri. Yeni karar en alta, tarihle eklenir
 
 ## 2026-12-20 – Başlangıç
 
+- **İsim:** FuzzyMile (ilk adı BulanikYol idi). "The Green Mile" filminden esinlenildi.
 - **Konu:** Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlaması. Başlangıç fikri arkadaşımızın tek ekranlı menzil tahmini projesiydi ([BilalBerkeCeylan/Bulanik-Bir-Proje](https://github.com/BilalBerkeCeylan/Bulanik-Bir-Proje)); geliştirilmiş hali `prototip/` klasöründe.
 - **İki bulanık sistem:** (1) tüketim tahmini, (2) şarj kararı. Gerekçe: tek sistem fazla basit kalıyordu; iki sistemin zincirleme çalışması (biri tahmin eder, öbürü bu tahminle karar verir) projeye derinlik katar.
 - **Çıkarım yöntemi:** Mamdani (VE = min, birleştirme = max, durulaştırma = ağırlık merkezi). Dersin temel konusu ve elle anlatması kolay.
