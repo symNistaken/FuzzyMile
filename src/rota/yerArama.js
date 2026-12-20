@@ -81,7 +81,7 @@ const ANLIK_AD = "Konumum";
 const KONUM_ZAMAN_ASIMI_MS = 10000;
 const KONUM_HATALARI = {
   1: "Konum izni verilmedi; tarayıcı adres çubuğundan izin verin.",
-  2: "Konum belirlenemedi: cihazın konum hizmeti kapalı olabilir (Windows: Ayarlar > Gizlilik > Konum) ya da bu tarayıcı konum servisini desteklemiyor. Yerine il, yer adı ya da koordinat yazın.",
+  2: "Konum belirlenemedi.",
   3: "Konum zaman aşımına uğradı.",
 };
 
@@ -104,7 +104,7 @@ export function anlikKonum() {
         if (!turkiyedeMi(lon, lat)) reddet(new Error("Konumun Türkiye sınırları dışında."));
         else coz(oneri(ANLIK_AD, `${lat.toFixed(4)}, ${lon.toFixed(4)}`, lon, lat));
       },
-      (h) => reddet(new Error(h.code === 2 && h.message ? `${KONUM_HATALARI[2]} (Tarayıcı: ${h.message})` : (KONUM_HATALARI[h.code] ?? "Konum alınamadı."))),
+      (h) => reddet(new Error(KONUM_HATALARI[h.code] ?? "Konum alınamadı.")),
       { timeout: KONUM_ZAMAN_ASIMI_MS, maximumAge: 60000 },
     );
   });
