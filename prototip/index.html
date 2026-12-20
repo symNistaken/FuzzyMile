@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulanık Mantık ile Elektrikli Araç Menzili</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="kart">
+    <div class="ust">BULANIK MANTIK PROJESİ</div>
+    <h1>Elektrikli Araç Menzil Tahmini</h1>
+    <p class="giris">Sürüş koşullarını girin veya hazır bir senaryo seçin. Sistem yaklaşık kalan menzili ve bu sonuca hangi kurallarla ulaştığını göstersin.</p>
+    <div class="senaryolar" aria-label="Hazır senaryolar">
+      <button type="button" class="senaryo" data-senaryo="normal">Normal sürüş</button>
+      <button type="button" class="senaryo" data-senaryo="kis">Soğuk hava</button>
+      <button type="button" class="senaryo" data-senaryo="otoyol">Otoyol</button>
+      <button type="button" class="senaryo" data-senaryo="yokus">Yokuş yukarı</button>
+      <button type="button" class="senaryo" data-senaryo="ornek">Sınav örneği</button>
+    </div>
+    <form id="form">
+      <div class="alanlar">
+        <label>Batarya doluluğu <span>%</span><input id="soc" type="number" min="0" max="100" step="1" value="60" required></label>
+        <label>Ortalama hız <span>km/sa</span><input id="hiz" type="number" min="5" max="140" step="1" value="70" required></label>
+        <label>Dış sıcaklık <span>°C</span><input id="sicaklik" type="number" min="-20" max="50" step="1" value="20" required></label>
+        <label>Yol eğimi <span>%</span><input id="egim" type="number" min="-8" max="8" step="0.1" value="0" required></label>
+        <label class="kapasite">Kullanılabilir batarya kapasitesi <span>kWh</span><input id="kapasite" type="number" min="1" max="200" step="0.1" value="60" required></label>
+      </div>
+      <button class="hesapla" type="submit">Menzili hesapla <span aria-hidden="true">→</span></button>
+    </form>
+    <section class="sonuc" aria-live="polite">
+      <div class="sonucBaslik">TAHMİNİ KALAN MENZİL</div>
+      <div class="sayi"><strong id="menzil">—</strong><span>km</span></div>
+      <div class="metrikler">
+        <div><small>Bulanık model tüketimi</small><strong id="tuketim">—</strong><span>kWh/100 km</span></div>
+        <div><small>Kullanılabilir enerji</small><strong id="enerji">—</strong><span>kWh</span></div>
+        <div><small>Sabit tüketimle menzil*</small><strong id="baz">—</strong><span>km</span></div>
+      </div>
+      <p id="hata" class="hata" hidden></p>
+    </section>
+
+    <h2 class="bolumBaslik">Bu sonuç nasıl oluştu?</h2>
+    <p class="aciklama">Mamdani çıkarımı dört adımda çalışır. Aşağıdaki grafikler girdiğiniz değerlere göre her hesaplamada yeniden çizilir.</p>
+
+    <section class="adim">
+      <h3><span class="no">1</span> Bulanıklaştırma</h3>
+      <p>Hız, sıcaklık ve eğim birden fazla kümeye kısmen girebilir. Kesikli çizgi girdiğiniz değeri, noktalar o değerin her kümeye üyelik derecesini (μ) gösterir.</p>
+      <div class="grafikler3">
+        <figure><svg id="gHiz" viewBox="0 0 320 175" role="img" aria-label="Hız üyelik fonksiyonları"></svg><figcaption id="uHiz"></figcaption></figure>
+        <figure><svg id="gSicaklik" viewBox="0 0 320 175" role="img" aria-label="Sıcaklık üyelik fonksiyonları"></svg><figcaption id="uSicaklik"></figcaption></figure>
+        <figure><svg id="gEgim" viewBox="0 0 320 175" role="img" aria-label="Eğim üyelik fonksiyonları"></svg><figcaption id="uEgim"></figcaption></figure>
+      </div>
+    </section>
+
+    <section class="adim">
+      <h3><span class="no">2</span> Kural tabanı ve kural çalıştırma</h3>
+      <p>27 kural vardır (3 hız × 3 sıcaklık × 3 eğim). Her hücre bir “EĞER … İSE …” kuralıdır. Renkli hücreler şu an çalışan kurallardır; kuralın gücü, üç koşulun en küçük üyelik derecesidir (VE = min).</p>
+      <div class="tablolar" id="kuralTablolari"></div>
+      <p class="kucuk lejant">ÇA = çok az, A = az, O = orta, Y = yüksek, ÇY = çok yüksek tüketim</p>
+      <h4>Çalışan kurallar</h4>
+      <ol id="kuralListesi" class="kuralListesi"></ol>
+      <p id="kuralSayisi" class="kucuk"></p>
+    </section>
+
+    <section class="adim">
+      <h3><span class="no">3</span> Birleştirme ve <span class="no ic">4</span> durulaştırma</h3>
+      <p>Her çıkış kümesi, onu öneren kuralların en güçlüsü kadar kırpılır (max). Kırpılan kümeler üst üste konur; çıkan alanın ağırlık merkezi tek bir tüketim değeri verir.</p>
+      <div class="cikisSatir">
+        <svg id="gCikis" viewBox="0 0 640 230" role="img" aria-label="Birleştirilmiş çıkış kümesi ve ağırlık merkezi"></svg>
+        <div class="cikisNot">
+          <h4>Kırpma seviyeleri</h4>
+          <ul id="kirpmaListesi"></ul>
+          <h4>Ağırlık merkezi</h4>
+          <p class="formul">z* = Σ z·μ(z) / Σ μ(z)</p>
+          <p id="merkezSonuc" class="merkez"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="adim">
+      <h3>Kontrol yüzeyi</h3>
+      <p>Seçili eğimde (<strong id="yuzeyEgim"></strong>) hız ve sıcaklığın her bileşimi için modelin verdiği tüketim. Koyu renk yüksek tüketim demektir. Renklerin yumuşak geçmesi, bulanık sistemin keskin sıçramalar üretmediğini gösterir. Kare işaret şu anki girdidir.</p>
+      <div class="yuzeySatir">
+        <canvas id="yuzey" width="640" height="380" aria-label="Hız ve sıcaklığa göre tüketim yüzeyi"></canvas>
+        <div class="renkCubugu"><span>10</span><div id="renkSkala"></div><span>28 kWh/100 km</span></div>
+      </div>
+    </section>
+
+    <section class="kurallar egitim">
+      <h2>Gerçek veriyle eğitim denemesi</h2>
+      <p>10.151 gerçek yolculuk kaydı incelendi; 9.727 kayıt temizleme sonrası kullanıldı. Araçların 10 tanesi test için tamamen ayrıldı. Hızdan tüketim öğrenen Random Forest testte MAE 4,59 kWh/100 km verdi; eğitim ortalamasını kullanan basit model 4,55 verdi. Bu veriyle yapay zekâ, basit yöntemi geçemedi. Bu nedenle ekrandaki bulanık tahmine “eğitilmiş AI” demiyoruz.</p>
+      <p class="raporBaglanti"><a href="EGITIM_RAPORU.md">Veri, eğitim ve sonuçların ayrıntısı →</a></p>
+    </section>
+    <p class="not">* Karşılaştırma değeri her koşulda 18 kWh/100 km tüketim varsayar; gerçek ölçüm değildir. Hesapta %10 SOC rezerv bırakılır. Sonuç, girilen koşullar sürerse geçerli olan örnek bir tahmindir. Model belirli bir araçta ölçülüp kalibre edilmemiştir.</p>
+    <p class="raporBaglanti"><a href="RAPOR.md">Proje raporunu oku →</a> &nbsp; <a href="SINAV_ORNEGI.md">Elle çözülmüş örnek →</a></p>
+  </main>
+  <script src="model.js"></script>
+  <script src="grafikler.js"></script>
+  <script>
+    const alanlar = ["soc", "hiz", "sicaklik", "egim", "kapasite"];
+    const senaryolar = {
+      normal: { soc: 60, hiz: 70, sicaklik: 20, egim: 0 },
+      kis: { soc: 60, hiz: 70, sicaklik: -10, egim: 0 },
+      otoyol: { soc: 60, hiz: 120, sicaklik: 20, egim: 0 },
+      yokus: { soc: 60, hiz: 70, sicaklik: 20, egim: 6 },
+      ornek: { soc: 60, hiz: 70, sicaklik: 10, egim: 0 },
+    };
+    const form = document.getElementById("form");
+    function hesapla(event) {
+      if (event) event.preventDefault();
+      const hata = document.getElementById("hata");
+      try {
+        const girdi = Object.fromEntries(alanlar.map((id) => [id, Number(document.getElementById(id).value)]));
+        const sonuc = model.tahmin(girdi);
+        hata.hidden = true;
+        document.getElementById("menzil").textContent = sayi(sonuc.menzil);
+        document.getElementById("tuketim").textContent = sayi(sonuc.tuketim, 1);
+        document.getElementById("enerji").textContent = sayi(sonuc.enerji, 1);
+        document.getElementById("baz").textContent = sayi(sonuc.bazMenzil);
+        grafikler.ciz(girdi, sonuc);
+      } catch (h) {
+        document.getElementById("menzil").textContent = "—";
+        for (const id of ["tuketim", "enerji", "baz"]) document.getElementById(id).textContent = "—";
+        hata.textContent = h.message;
+        hata.hidden = false;
+      }
+    }
+    form.addEventListener("submit", hesapla);
+    document.querySelectorAll("[data-senaryo]").forEach((dugme) => dugme.addEventListener("click", () => {
+      for (const [ad, deger] of Object.entries(senaryolar[dugme.dataset.senaryo])) document.getElementById(ad).value = deger;
+      hesapla();
+    }));
+    hesapla();
+  </script>
+</body>
+</html>
