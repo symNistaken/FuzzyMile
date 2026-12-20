@@ -20,7 +20,8 @@ Bu repo 2-3 kişi tarafından, farklı bilgisayarlarda, her biri kendi Claude'uy
 
 ## Git akışı
 
-- `main` dalına doğrudan push yapma. Herkes kendi dalında çalışır (`ad/konu`, ör. `ahmet/sarj-sistemi`) ve Pull Request açar.
+- Birden fazla kişi aynı anda çalışırken `main` dalına doğrudan push yapma: herkes kendi dalında çalışır (`ad/konu`, ör. `ahmet/sarj-sistemi`) ve Pull Request ile birleştirir.
+- Tek bir kişi çalışıyorsa (diğerleri o sırada repoda değişiklik yapmıyorsa) doğrudan `main`'e commit ve push yapılabilir. Her durumda işe başlamadan `git pull`.
 - İşi dosyalara göre bölüyoruz ki çakışma olmasın (PLAN.md'deki sahiplik tablosuna bak).
 - Commit mesajları Türkçe, kısa ve ne yapıldığını anlatan cümleler olsun. Commit mesajlarına ve PR açıklamalarına "Co-Authored-By" ya da "Generated with Claude Code" gibi yapay zekâ imzası ekleme.
 
