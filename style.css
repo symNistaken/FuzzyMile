@@ -19,7 +19,7 @@ h4 { font-size: 12px; margin: 12px 0 4px; color: var(--ikincil); text-transform:
 .sol { top: var(--bosluk); left: var(--bosluk); bottom: var(--bosluk); width: var(--sol); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .sol header p { margin: 2px 0 0; color: var(--ikincil); font-size: 13px; }
 .sol section { border-top: 1px solid var(--cizgi); padding-top: 14px; }
-.sol footer { margin-top: auto; font-size: 11px; color: var(--ikincil); line-height: 1.4; }
+.sol footer { margin-top: auto; font-size: 12px; color: var(--ikincil); line-height: 1.4; }
 .sag { top: var(--bosluk); right: calc(var(--bosluk) + 48px); width: var(--sag); max-height: calc(100vh - var(--alt) - 3 * var(--bosluk)); overflow-y: auto; padding: 0 14px 14px; }
 .alt { left: calc(var(--sol) + 2 * var(--bosluk)); right: var(--bosluk); bottom: var(--bosluk); height: var(--alt); padding: 10px 14px 8px; display: flex; flex-direction: column; }
 
@@ -42,9 +42,9 @@ input[type=range] { display: block; width: 100%; margin-top: 6px; accent-color: 
 
 .metrikler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
 .metrikler div { border-top: 1px solid var(--cizgi); padding-top: 6px; }
-.metrikler small { display: block; font-size: 11.5px; color: var(--ikincil); }
+.metrikler small { display: block; font-size: 12px; color: var(--ikincil); }
 .metrikler strong { font-size: 18px; }
-.metrikler span { font-size: 11.5px; color: var(--ikincil); margin-left: 3px; }
+.metrikler span { font-size: 12px; color: var(--ikincil); margin-left: 3px; }
 .metrikler .uyari { color: var(--uyari); font-size: 15px; }
 .mevsimler { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .mevsimler th, .mevsimler td { text-align: right; padding: 4px 4px; border-bottom: 1px solid var(--cizgi); }
@@ -68,18 +68,18 @@ body.sagKapali .panelAc { display: block; right: calc(var(--bosluk) + 48px + 150
 .kontroller button.birincil { background: var(--vurgu); border-color: var(--vurgu); color: #fff; font-weight: 650; min-width: 92px; }
 .anlik { display: flex; gap: 18px; margin-left: auto; flex-wrap: wrap; }
 .anlik div { display: flex; flex-direction: column; line-height: 1.15; }
-.anlik small { font-size: 11px; color: var(--ikincil); }
+.anlik small { font-size: 12px; color: var(--ikincil); }
 .anlik strong { font-size: 15px; }
-.anlik span { font-size: 11px; color: var(--ikincil); font-weight: 500; }
+.anlik span { font-size: 12px; color: var(--ikincil); font-weight: 500; }
 .profil { flex: 1; width: 100%; min-height: 0; display: block; cursor: pointer; margin-top: 6px; }
-.lejant { margin: 2px 0 0; font-size: 11.5px; }
+.lejant { margin: 2px 0 0; font-size: 12px; }
 
 .adimlar ul, .adimlar ol { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.5; }
 .adimlar ul { list-style: none; padding-left: 0; }
 .adimlar p { margin: 2px 0; font-size: 12.5px; }
 .adimlar li { margin-bottom: 3px; }
 .girdiAd { font-weight: 650; }
-.hesap { display: block; font-family: Consolas, "Courier New", monospace; font-size: 11.5px; color: var(--vurgu); }
+.hesap { display: block; font-family: Consolas, "Courier New", monospace; font-size: 12px; color: var(--vurgu); }
 .sonucDeger { font-size: 17px !important; font-weight: 750; color: var(--uyari); }
 .istasyonAd { font-weight: 700; font-size: 13.5px !important; margin-top: 10px !important; }
 .istasyonAd span { font-weight: 500; color: var(--ikincil); margin-left: 6px; }
