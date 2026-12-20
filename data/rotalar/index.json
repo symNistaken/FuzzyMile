@@ -1,0 +1,20 @@
+[
+  {
+    "id": "istanbul-ankara",
+    "ad": "İstanbul – Ankara",
+    "aciklama": "Otoyol ağırlıklı uzun yol; Bolu Dağı geçişi.",
+    "uzunlukKm": 432.7
+  },
+  {
+    "id": "bursa-uludag",
+    "ad": "Bursa – Uludağ",
+    "aciklama": "Kısa ama dik: yaklaşık 1.700 m tırmanış.",
+    "uzunlukKm": 32.8
+  },
+  {
+    "id": "antalya-konya",
+    "ad": "Antalya – Konya",
+    "aciklama": "Toros Dağları geçişi; deniz kıyısından 1.000 m üzerindeki ovaya.",
+    "uzunlukKm": 266.3
+  }
+]

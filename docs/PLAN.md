@@ -19,37 +19,37 @@ Bir maddeye başlarken `Kim` sütununa adını yaz, durumu güncelle: `-` bekliy
 ### 1. Temel
 | # | Görev | Kim | Durum |
 |---|---|---|---|
-| 1.1 | Repo iskeleti, CLAUDE.md, plan | symNistaken | devam |
-| 1.2 | Rota veri biçimini belirle (KARARLAR.md'ye yaz) | | - |
-| 1.3 | Bulanık motoru `prototip/model.js`'ten `src/bulanik/`'e taşı, genel hale getir (birden fazla sistem tanımlanabilsin) | | - |
+| 1.1 | Repo iskeleti, CLAUDE.md, plan | symNistaken | bitti |
+| 1.2 | Rota veri biçimini belirle (KARARLAR.md'ye yaz) | symNistaken | bitti |
+| 1.3 | Bulanık motoru `prototip/model.js`'ten `src/bulanik/`'e taşı, genel hale getir (birden fazla sistem tanımlanabilsin) | symNistaken | bitti |
 
 ### 2. Bulanık sistemler
 | # | Görev | Kim | Durum |
 |---|---|---|---|
-| 2.1 | Tüketim sistemi (hız, sıcaklık, eğim → kWh/100 km) | | - |
-| 2.2 | Şarj kararı sistemi: girdiler, kümeler, kural tablosu | | - |
-| 2.3 | Rota simülasyonu: parça parça batarya düşüşü, inişte rejeneratif frenleme, istasyonda şarj | | - |
+| 2.1 | Tüketim sistemi (hız, sıcaklık, eğim → kWh/100 km) | symNistaken | bitti |
+| 2.2 | Şarj kararı sistemi: girdiler, kümeler, kural tablosu | symNistaken | bitti |
+| 2.3 | Rota simülasyonu: parça parça batarya düşüşü, inişte rejeneratif frenleme, istasyonda şarj | symNistaken | bitti |
 
 ### 3. Harita ve animasyon
 | # | Görev | Kim | Durum |
 |---|---|---|---|
-| 3.1 | Harita kütüphanesi seç ve eğik 3B görünümü kur | | - |
-| 3.2 | Rotayı haritada çiz, parçaları tüketime göre renklendir | | - |
-| 3.3 | Araba animasyonu (rotada ilerleme, hız ayarı, durdur/başlat) | | - |
-| 3.4 | İnternet yoksa yedek görünüm | | - |
+| 3.1 | Harita kütüphanesi seç ve eğik 3B görünümü kur | symNistaken | bitti |
+| 3.2 | Rotayı haritada çiz, parçaları tüketime göre renklendir | symNistaken | bitti |
+| 3.3 | Araba animasyonu (rotada ilerleme, hız ayarı, durdur/başlat) | symNistaken | bitti (ilk sürüm) |
+| 3.4 | İnternet yoksa yedek görünüm | symNistaken | bitti |
 
 ### 4. Rota verisi
 | # | Görev | Kim | Durum |
 |---|---|---|---|
-| 4.1 | 3-4 hazır rota (ör. İstanbul–Ankara, Bolu Dağı geçişi, şehir içi) | | - |
-| 4.2 | Rotalara şarj istasyonu noktaları | | - |
+| 4.1 | 3-4 hazır rota (ör. İstanbul–Ankara, Bolu Dağı geçişi, şehir içi) | symNistaken | bitti (3 rota) |
+| 4.2 | Rotalara şarj istasyonu noktaları | symNistaken | bitti |
 
 ### 5. Arayüz
 | # | Görev | Kim | Durum |
 |---|---|---|---|
-| 5.1 | Kontrol paneli: rota, mevsim, başlangıç şarjı, araç kapasitesi | | - |
-| 5.2 | Yükseklik profili + batarya (SOC) grafiği, araba konumuyla senkron | | - |
-| 5.3 | Anlık bulanık adımlar paneli (üyelikler, çalışan kurallar, durulaştırma) | | - |
+| 5.1 | Kontrol paneli: rota, mevsim, başlangıç şarjı, araç kapasitesi | symNistaken | bitti (ilk sürüm) |
+| 5.2 | Yükseklik profili + batarya (SOC) grafiği, araba konumuyla senkron | symNistaken | bitti (ilk sürüm) |
+| 5.3 | Anlık bulanık adımlar paneli (üyelikler, çalışan kurallar, durulaştırma) | symNistaken | metin hali var; üyelik/çıkış grafikleri eklenecek |
 | 5.4 | Kış/yaz karşılaştırması | | - |
 
 ### 6. Teslim

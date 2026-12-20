@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FuzzyMile – Bulanık mantıkla elektrikli araç rota planlayıcı</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ust">
+    <div>
+      <h1>FuzzyMile</h1>
+      <p>Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlayıcı</p>
+    </div>
+  </header>
+  <p id="hata" class="hata" hidden></p>
+
+  <main class="duzen">
+    <aside class="yan">
+      <section class="kutu">
+        <h2>Yolculuk</h2>
+        <label class="alan">Rota<select id="rota"></select></label>
+        <p id="rotaAciklama" class="kucuk"></p>
+
+        <div class="alan">
+          <span>Ortalama sıcaklık</span>
+          <div class="secenekler">
+            <button type="button" data-sicaklik="-2" aria-pressed="false">Kış (−2 °C)</button>
+            <button type="button" data-sicaklik="15" aria-pressed="true">Bahar (15 °C)</button>
+            <button type="button" data-sicaklik="28" aria-pressed="false">Yaz (28 °C)</button>
+          </div>
+          <label class="satir">Özel değer <input id="sicaklik" type="number" min="-20" max="50" step="1" value="15"> °C</label>
+        </div>
+
+        <label class="alan">Başlangıç şarjı <span id="socDeger">%90</span>
+          <input id="soc" type="range" min="15" max="100" step="1" value="90">
+        </label>
+        <label class="alan">Kullanılabilir batarya kapasitesi
+          <span class="satir"><input id="kapasite" type="number" min="20" max="120" step="1" value="60"> kWh</span>
+        </label>
+        <p class="kucuk">Araç bir istasyona geldiğinde şarj kararını 2. bulanık sistem verir; şarj edilirse batarya %80'e, 50 kW ile doldurulur.</p>
+      </section>
+
+      <section class="kutu">
+        <h2>Sonuç</h2>
+        <div id="ozet" class="metrikler"></div>
+      </section>
+    </aside>
+
+    <section class="orta">
+      <div class="haritaKutu">
+        <div id="harita" class="harita"></div>
+        <div class="kontroller">
+          <button id="oynat" type="button" class="birincil">Oynat</button>
+          <button id="basaSar" type="button">Başa sar</button>
+          <label>Hız
+            <select id="hizSecimi">
+              <option value="yavas">Yavaş</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hizli">Hızlı</option>
+            </select>
+          </label>
+          <label class="satir"><input id="takip" type="checkbox" checked> Kamera arabayı takip etsin</label>
+        </div>
+      </div>
+
+      <div class="kutu profilKutu">
+        <div class="profilBaslik">
+          <h2>Yükseklik ve batarya</h2>
+          <p class="kucuk">Gri alan rakım, koyu çizgi batarya yüzdesi, alt şerit tüketim (mavi: geri kazanım, yeşil: az, kırmızı: çok). Yeşil dikey çizgiler şarj molası, kesikli olanlar geçilen istasyonlar. Grafiğe tıklayarak bir noktaya atlayabilirsiniz.</p>
+        </div>
+        <canvas id="profil" class="profil"></canvas>
+      </div>
+
+      <div id="anlik" class="metrikler anlik"></div>
+
+      <div class="sistemler">
+        <section class="kutu">
+          <h2>1. sistem: tüketim</h2>
+          <p class="kucuk">Aracın bulunduğu 1 km'lik parça için hız, sıcaklık ve eğimden tüketim tahmini.</p>
+          <div id="tuketimAdimlari" class="adimlar"></div>
+        </section>
+        <section class="kutu">
+          <h2>2. sistem: şarj kararı</h2>
+          <p class="kucuk">Son geçilen istasyondaki karar. Girdilerden “yol zorluğu” 1. sistemden gelir: iki sistem zincirleme çalışır.</p>
+          <div id="sarjAdimlari" class="adimlar"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt kucuk">
+    Harita: OpenFreeMap, © OpenStreetMap katkıcıları. Arazi: Mapterhorn. Rota verisi: OSRM, Open-Meteo, OpenStreetMap.
+    Tüketim ve şarj kuralları ders projesi için seçilmiş örnek değerlerdir; gerçek bir araçla kalibre edilmemiştir.
+  </footer>
+  <script type="module" src="src/uygulama.js"></script>
+</body>
+</html>

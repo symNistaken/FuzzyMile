@@ -26,7 +26,7 @@ Bu repo 2-3 kişi tarafından, farklı bilgisayarlarda, her biri kendi Claude'uy
 
 ## Teknik kurallar
 
-- Derleme adımı yok: düz HTML, CSS ve JavaScript. Dış kütüphaneler CDN'den yüklenir.
+- Derleme adımı yok: düz HTML, CSS ve JavaScript (ES modülleri). Dış kütüphaneler CDN'den yüklenir.
 - Yerelde çalıştırma: proje kökünde `py -m http.server 8000` (ya da `npx serve`), sonra `http://localhost:8000`.
 - Bulanık mantık kodu dış kütüphanesiz, elle yazılır (dersin konusu bu). Üyelik fonksiyonları, kurallar ve durulaştırma okunabilir olmalı.
 - Harita internet ister. İnternet yoksa sayfa çökmemeli; harita yerine sade bir yedek görünüm (rota şeridi ve yükseklik profili) gösterilmeli.
@@ -39,6 +39,7 @@ Bu repo 2-3 kişi tarafından, farklı bilgisayarlarda, her biri kendi Claude'uy
 - `src/bulanik/` – bulanık motor ve iki sistemin tanımları
 - `src/harita/` – harita, 3B görünüm ve araba animasyonu
 - `src/arayuz/` – panel, grafikler, kontroller
-- `data/rotalar/` – hazır rota verileri (JSON)
+- `data/rotalar/` – hazır rota verileri (JSON), `tools/rota_olustur.mjs` ile üretilir
+- `src/simulasyon.js` – rota simülasyonu (iki sistemi birbirine bağlar)
 - `docs/` – plan, kararlar, rapor, sınav örneği
 - `prototip/` – ilk sürüm (tek ekranlı menzil hesaplayıcı). Referans içindir; yeni kod `src/` altına yazılır.
