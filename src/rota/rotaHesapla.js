@@ -6,6 +6,7 @@ export const ORNEK_KM = 0.5;   // harita çizgisi, araba konumu ve yükseklik ö
 export const PARCA_KM = 1;     // simülasyon parçası
 const ISTASYON_YARICAP_KM = 1.5;
 const ISTASYON_ARALIK_KM = 15;
+const EN_KISA_ROTA_KM = 2;
 
 export function mesafeKm([lon1, lat1], [lon2, lat2]) {
   const r = Math.PI / 180;
@@ -26,7 +27,8 @@ async function guzergah(bas, bit) {
           const ann = v.routes[0].legs[0].annotation;
           const km = [0];
           for (let j = 1; j < koordinat.length; j++) km.push(km[j - 1] + ann.distance[j - 1] / 1000);
-          return { koordinat, km, hizlar: ann.speed.map((s) => s * 3.6) };
+          const yolaUzaklikKm = Math.max(...v.waypoints.map((w) => w.distance)) / 1000; // noktanın en yakın yola uzaklığı
+          return { koordinat, km, hizlar: ann.speed.map((s) => s * 3.6), yolaUzaklikKm };
         }
         son = new Error(`Rota bulunamadı (${v.code})`);
       } else son = new Error(`Rota sunucusu yanıt vermedi (${y.status})`);
@@ -83,6 +85,7 @@ export async function rotaHesapla(bas, bit, { yukseklikOku, istasyonlar, ilerlem
   ilerleme("Güzergâh alınıyor");
   const g = await guzergah(bas.konum, bit.konum);
   const toplamKm = g.km.at(-1);
+  if (toplamKm < EN_KISA_ROTA_KM) throw new Error(`Rota çok kısa (${toplamKm.toFixed(1)} km); en az ${EN_KISA_ROTA_KM} km olmalı`);
 
   ilerleme("Arazi yüksekliği okunuyor");
   const ornekKm = [];
@@ -116,6 +119,7 @@ export async function rotaHesapla(bas, bit, { yukseklikOku, istasyonlar, ilerlem
     bas: bas.il, bit: bit.il,
     ad: `${bas.il} – ${bit.il}`,
     uzunlukKm: +toplamKm.toFixed(1),
+    yolaUzaklikKm: +g.yolaUzaklikKm.toFixed(1),
     ornekler, parcalar,
     istasyonlar: istasyonBul(ornekler, toplamKm, istasyonlar),
   };

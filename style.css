@@ -119,3 +119,13 @@ body:not(.sagKapali) .harita.yedek { padding-right: calc(var(--sag) + 2 * var(--
 @media (max-width: 1150px) {
   :root { --sag: 320px; --sol: 300px; }
 }
+
+.arama { margin-top: 12px; }
+.aramaSatir { display: flex; gap: 6px; margin-top: 4px; }
+.aramaSatir input { flex: 1; min-width: 0; border: 1px solid #cadbd2; border-radius: 8px; padding: 7px 8px; background: #fff; }
+.aramaSatir button, .aramaSonuc button { border: 1px solid #bbd8c9; background: #f4f9f6; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
+.aramaSonuc { list-style: none; margin: 6px 0 0; padding: 0; }
+.aramaSonuc li { border-top: 1px solid var(--cizgi); padding: 6px 0; font-size: 13px; }
+.aramaSonuc strong { display: block; }
+.aramaSonuc small { display: block; color: var(--ikincil); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aramaSonuc .secim { display: flex; gap: 6px; margin-top: 4px; }

@@ -3,6 +3,7 @@ import { simuleEt } from "./simulasyon.js";
 import { tuketim } from "./bulanik/tuketim.js";
 import { sarj, SARJ_ESIGI } from "./bulanik/sarj.js";
 import { rotaKaynagiKur } from "./rota/rotaKaynagi.js";
+import { saglikKontrolu, yerAra } from "./rota/yerArama.js";
 import { haritaKur } from "./harita/harita.js";
 import { yedekKur } from "./harita/yedek.js";
 import { profilKur } from "./arayuz/profil.js";
@@ -12,6 +13,8 @@ const $ = (id) => document.getElementById(id);
 const HIZLAR = { yavas: 5, normal: 15, hizli: 40 }; // animasyon: saniyede kaç km
 const MOLA_MS = 1800; // şarj durağında animasyonun bekleme süresi
 const MEVSIMLER = [["Kış", -2], ["Bahar", 15], ["Yaz", 28]];
+const SAGLIK_ARALIK_MS = 60000; // arama, rota ve yükseklik servislerinin canlı kontrol aralığı
+const YOLA_UZAK_KM = 3;         // seçilen nokta yola bundan uzaksa kullanıcı uyarılır
 
 const durum = { rota: null, sim: null, km: 0, oynuyor: false, bekleme: 0, sonOlay: -1, sonParca: -1, istek: 0 };
 let gorunum = null, kaynak = null;
@@ -179,9 +182,9 @@ function durumYaz(metin, tur = "") {
 }
 
 async function rotaYukle() {
-  const a = $("bas").value, b = $("bit").value;
+  const a = kaynak.yerler.get($("bas").value), b = kaynak.yerler.get($("bit").value);
   oynatDurdur(false);
-  if (a === b) { durumYaz("Başlangıç ve varış farklı olmalı.", "hata"); return; }
+  if (a.konum[0] === b.konum[0] && a.konum[1] === b.konum[1]) { durumYaz("Başlangıç ve varış farklı olmalı.", "hata"); return; }
   const istek = ++durum.istek;
   durumYaz(kaynak.hazirMi(a, b) ? "Hazır rota yükleniyor…" : "Rota canlı hesaplanıyor…", "yukleniyor");
   try {
@@ -189,13 +192,80 @@ async function rotaYukle() {
     if (istek !== durum.istek) return; // bu arada başka bir rota seçildi
     durum.rota = rota;
     durum.km = 0;
-    durumYaz(`${rota.kaynak === "hazir" ? "Hazır rota" : "Canlı hesaplandı"}: ${sayi(rota.uzunlukKm)} km, ${rota.istasyonlar.length} şarj istasyonu.`);
+    const uyari = rota.yolaUzaklikKm > YOLA_UZAK_KM ? ` Seçilen nokta yola ${sayi(rota.yolaUzaklikKm, 1)} km uzak; rota en yakın yoldan başlar/biter.` : "";
+    durumYaz(`${rota.kaynak === "hazir" ? "Hazır rota" : "Canlı hesaplandı"}: ${sayi(rota.uzunlukKm)} km, ${rota.istasyonlar.length} şarj istasyonu.${uyari}`);
     yenidenHesapla();
     gorunum.tumRota();
   } catch (h) {
     if (istek !== durum.istek) return;
     console.error(h);
     durumYaz(navigator.onLine ? `Rota hesaplanamadı: ${h.message}` : "Bu şehir çifti için hazır rota yok; canlı hesaplama internet ister.", "hata");
+    saglikGuncelle(); // servis düştüyse arama kutusunu hemen kapat
+  }
+}
+
+// --- Serbest konum: servis sağlığı ve yer arama ---
+async function saglikGuncelle() {
+  const { serbestKonum } = await saglikKontrolu();
+  $("aramaKutusu").hidden = !serbestKonum;
+  $("aramaKapali").hidden = serbestKonum;
+  // Aranan yerler canlı rota ister: servisler kapalıyken seçilemez (zaten seçili olan, görünür kalır).
+  document.querySelectorAll(".ozelYer option").forEach((o) => { o.disabled = !serbestKonum; });
+}
+
+function aramaDurumYaz(metin, tur = "") {
+  $("aramaDurum").textContent = metin;
+  $("aramaDurum").className = `kucuk durum ${tur}`;
+}
+
+function yerSec(hedef, yer) {
+  const anahtar = kaynak.yerEkle(yer.ad, yer.konum);
+  for (const id of ["bas", "bit"]) {
+    const grup = document.querySelector(`#${id} .ozelYer`);
+    if (![...grup.children].some((o) => o.value === anahtar)) grup.append(new Option(yer.ad, anahtar));
+    grup.querySelectorAll("option").forEach((o) => { o.disabled = false; });
+  }
+  ozelGrupGoster();
+  $(hedef).value = anahtar;
+  rotaYukle();
+}
+
+function ozelGrupGoster() {
+  document.querySelectorAll(".ozelYer").forEach((g) => { g.hidden = g.children.length === 0; });
+}
+
+function sonuclariGoster(liste) {
+  const ul = $("aramaSonuc");
+  ul.replaceChildren();
+  for (const yer of liste) {
+    const ad = Object.assign(document.createElement("strong"), { textContent: yer.ad });
+    const ayrinti = Object.assign(document.createElement("small"), { textContent: yer.ayrinti, title: yer.ayrinti });
+    const secim = Object.assign(document.createElement("div"), { className: "secim" });
+    for (const [etiket, hedef] of [["Nereden", "bas"], ["Nereye", "bit"]]) {
+      const dugme = Object.assign(document.createElement("button"), { type: "button", textContent: etiket });
+      dugme.addEventListener("click", () => yerSec(hedef, yer));
+      secim.append(dugme);
+    }
+    const satir = document.createElement("li");
+    satir.append(ad, ayrinti, secim);
+    ul.append(satir);
+  }
+}
+
+async function aramaYap(olay) {
+  olay.preventDefault();
+  $("aramaDugme").disabled = true;
+  aramaDurumYaz("Aranıyor…", "yukleniyor");
+  try {
+    const liste = await yerAra($("aramaMetin").value);
+    sonuclariGoster(liste);
+    aramaDurumYaz(liste.length ? "Sonuçtan başlangıç ya da varışı seçin." : "Sonuç bulunamadı.");
+  } catch (h) {
+    $("aramaSonuc").replaceChildren();
+    aramaDurumYaz(h.message, "hata");
+    saglikGuncelle();
+  } finally {
+    $("aramaDugme").disabled = false;
   }
 }
 
@@ -206,11 +276,17 @@ function sekmeSec(ad) {
 
 async function basla() {
   kaynak = await rotaKaynagiKur();
-  const secenek = kaynak.iller.map((i) => `<option>${i.il}</option>`).join("");
-  $("bas").innerHTML = secenek;
-  $("bit").innerHTML = secenek;
+  for (const id of ["bas", "bit"]) {
+    const ozel = Object.assign(document.createElement("optgroup"), { className: "ozelYer", label: "Aranan yerler", hidden: true });
+    $(id).replaceChildren(ozel, ...kaynak.iller.map((i) => new Option(i.il, i.il)));
+  }
   $("bas").value = "İstanbul";
   $("bit").value = "Ankara";
+  $("aramaKutusu").addEventListener("submit", aramaYap);
+  saglikGuncelle();
+  setInterval(saglikGuncelle, SAGLIK_ARALIK_MS);
+  addEventListener("online", saglikGuncelle);
+  addEventListener("offline", saglikGuncelle);
 
   const yedekIstendi = new URLSearchParams(location.search).has("yedek"); // internetsiz sunum provası için
   gorunum = (!yedekIstendi && (await haritaKur($("harita"), bosluk))) || yedekKur($("harita"), kaynak.iller);
