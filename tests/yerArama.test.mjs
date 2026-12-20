@@ -1,7 +1,7 @@
 // Çalıştırma (proje kökünde): node --test tests/yerArama.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
+import { anlikOneriGoster, koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
 
 const iller = [
   { il: "Adana", konum: [35.3, 37.0] },
@@ -60,4 +60,11 @@ test("il önerisi ASCII yazımı da bulur", () => {
 test("il önerisi boş metinde boş liste döner ve il işaretlidir", () => {
   assert.deepEqual(ilOner("  ", iller), []);
   assert.equal(ilOner("ankara", iller)[0].il, true);
+});
+
+test("Konumum önerisi: boş kutuda ve \"konum\" başlangıcında çıkar, başka yazıda çıkmaz", () => {
+  assert.equal(anlikOneriGoster(""), true);
+  assert.equal(anlikOneriGoster("kon"), true);
+  assert.equal(anlikOneriGoster("Konumum"), true);
+  assert.equal(anlikOneriGoster("ankara"), false);
 });

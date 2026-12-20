@@ -1,6 +1,9 @@
 // Yazdıkça öneri çıkaran yer seçici (combobox). Öneriler: il merkezleri (anında, internetsiz) ve
 // servisler sağlıklıysa OpenStreetMap araması (Photon, kısa bir bekleyişten sonra).
-import { ilOner, koordinatOnerisi, sadelestir, yerAra } from "../rota/yerArama.js";
+import {
+  anlikKonum, anlikKonumDestekleniyor, anlikOneriGoster, anlikOnerisi,
+  ilOner, koordinatOnerisi, sadelestir, yerAra,
+} from "../rota/yerArama.js";
 
 const BEKLEME_MS = 350;   // yazmayı bırakınca servise sormadan önce beklenen süre
 const EN_AZ_HARF = 3;     // servise sormak için gereken en az karakter
@@ -15,6 +18,7 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
   let istek = 0;
   let zamanlayici = null;
   let kontrol = null;
+  let konumAliniyor = false; // izin penceresi odağı çalar; bu sırada liste kapanmasın
 
   const acikMi = () => !liste.hidden;
 
@@ -25,6 +29,7 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
       const li = document.createElement("li");
       li.id = `${liste.id}-${i}`;
       li.setAttribute("role", "option");
+      if (o.anlik) li.className = "anlik";
       li.setAttribute("aria-selected", String(i === aktif));
       li.dataset.sira = i;
       li.append(ad, ayrinti);
@@ -52,7 +57,27 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
     ciz();
   }
 
+  // Tarayıcıdan anlık konumu ister; izin penceresi açılırsa liste açık kalır.
+  async function anlikSec() {
+    konumAliniyor = true;
+    ++istek;
+    oneriler = [];
+    aktif = -1;
+    durumMetni = "Konum alınıyor…";
+    ciz();
+    try {
+      const yer = await anlikKonum();
+      konumAliniyor = false;
+      sec(yer);
+    } catch (h) {
+      konumAliniyor = false;
+      durumMetni = h.message;
+      ciz();
+    }
+  }
+
   function sec(o) {
+    if (o.anlik) { anlikSec(); return; }
     secili = o;
     girdi.value = o.ad;
     kapat();
@@ -76,6 +101,9 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
     ciz();
   }
 
+  // Anlık konum da canlı rota ister: servisler kapalıyken (yalnızca iller) sunulmaz.
+  const konumSunulur = () => anlikKonumDestekleniyor() && uzakAktif();
+
   function yazildi() {
     const no = ++istek;
     clearTimeout(zamanlayici);
@@ -90,6 +118,7 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
     }
     const koordinatMi = koordinat !== null || durumMetni !== "";
     oneriler = koordinat ?? (koordinatMi ? [] : ilOner(metin, iller));
+    if (konumSunulur() && !koordinatMi && anlikOneriGoster(metin)) oneriler = [anlikOnerisi(), ...oneriler];
     aktif = oneriler.length ? 0 : -1;
     if (!koordinatMi && uzakAktif() && metin.trim().length >= EN_AZ_HARF) {
       durumMetni = "Aranıyor…";
@@ -99,8 +128,12 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
   }
 
   girdi.addEventListener("input", yazildi);
-  girdi.addEventListener("focus", () => girdi.select());
+  girdi.addEventListener("focus", () => {
+    girdi.select();
+    if (konumSunulur()) { oneriler = [anlikOnerisi()]; aktif = -1; ciz(); } // seçili metin yerine yazılırsa liste yenilenir
+  });
   girdi.addEventListener("blur", () => {
+    if (konumAliniyor) return;
     kapat();
     if (secili) girdi.value = secili.ad; // seçilmemiş yarım metin geri alınır
   });

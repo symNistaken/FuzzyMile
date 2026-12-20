@@ -37,6 +37,7 @@ h4 { font-size: 12px; margin: 12px 0 4px; color: var(--ikincil); text-transform:
 .oneriler li[aria-selected=true], .oneriler li[role=option]:hover { background: #e8f3ed; }
 .oneriler strong { display: block; }
 .oneriler small { display: block; color: var(--ikincil); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oneriler li.anlik strong { color: var(--vurgu); }
 .oneriler li.durum { cursor: default; color: var(--ikincil); font-size: 12.5px; }
 select, input[type=number] { border: 1px solid #cadbd2; border-radius: 8px; padding: 7px 8px; background: #fff; }
 input[type=number] { width: 72px; }

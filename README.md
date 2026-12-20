@@ -22,7 +22,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini açın. (ES modülleri kulla
 
 Harita internet ister. İnternet yoksa uygulama sade bir kuşbakışı görünüme geçer; bunu önceden denemek için `http://localhost:8000/?yedek` açın.
 
-16 büyük şehir arasındaki rotalar hazırdır ve internetsiz çalışır; diğer il çiftleri internet varsa canlı hesaplanır. Nereden/Nereye kutularına yazdıkça il merkezleri ve OpenStreetMap'te (Photon) aranan herhangi bir yer ya da "enlem, boylam" önerilir; bu rotalar her zaman canlı hesaplanır. Arama, rota ve yükseklik servislerinden biri yanıt vermezse yalnızca il önerileri çıkar. Hazır rotaları yeniden üretmek için (internet gerekir): `node tools/rota_olustur.mjs`. Şarj istasyonu listesini EPDK'dan yenilemek için: `node tools/istasyon_guncelle.mjs` (sonra rotaların istasyonlarını yenilemek için `rota_olustur.mjs`'yi tekrar çalıştırın).
+16 büyük şehir arasındaki rotalar hazırdır ve internetsiz çalışır; diğer il çiftleri internet varsa canlı hesaplanır. Nereden/Nereye kutularına yazdıkça il merkezleri ve OpenStreetMap'te (Photon) aranan herhangi bir yer "enlem, boylam" ya da tarayıcının anlık konumu ("Konumum") önerilir; bu rotalar her zaman canlı hesaplanır. Arama, rota ve yükseklik servislerinden biri yanıt vermezse yalnızca il önerileri çıkar. Hazır rotaları yeniden üretmek için (internet gerekir): `node tools/rota_olustur.mjs`. Şarj istasyonu listesini EPDK'dan yenilemek için: `node tools/istasyon_guncelle.mjs` (sonra rotaların istasyonlarını yenilemek için `rota_olustur.mjs`'yi tekrar çalıştırın).
 
 ## Klasörler
 

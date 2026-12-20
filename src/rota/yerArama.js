@@ -76,6 +76,40 @@ export function ilOner(metin, iller) {
 
 const oneri = (ad, ayrinti, lon, lat) => ({ ad, ayrinti, konum: [+lon.toFixed(5), +lat.toFixed(5)], il: false });
 
+// --- Anlık konum (tarayıcı konum özelliği; https ya da localhost gerekir) ---
+const ANLIK_AD = "Konumum";
+const KONUM_ZAMAN_ASIMI_MS = 10000;
+const KONUM_HATALARI = {
+  1: "Konum izni verilmedi; tarayıcı adres çubuğundan izin verin.",
+  2: "Konum belirlenemedi.",
+  3: "Konum zaman aşımına uğradı.",
+};
+
+export const anlikKonumDestekleniyor = () => typeof navigator !== "undefined" && "geolocation" in navigator;
+
+// Liste başında "Konumum" önerisi: kutu boşken ya da yazılan "konumum"un başıysa ("kon", "konum" ...).
+export const anlikOneriGoster = (metin) => {
+  const q = sadelestir(metin.trim());
+  return q === "" || ANLIK_AD.toLocaleLowerCase("tr").startsWith(q);
+};
+
+export const anlikOnerisi = () => ({ ad: ANLIK_AD, ayrinti: "Anlık konumunu kullan", anlik: true });
+
+// Tarayıcıdan konumu ister; izin verilmezse ya da Türkiye dışındaysa Error fırlatır.
+export function anlikKonum() {
+  return new Promise((coz, reddet) => {
+    if (!anlikKonumDestekleniyor()) return reddet(new Error("Tarayıcı konum özelliğini desteklemiyor."));
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: { longitude: lon, latitude: lat } }) => {
+        if (!turkiyedeMi(lon, lat)) reddet(new Error("Konumun Türkiye sınırları dışında."));
+        else coz(oneri(ANLIK_AD, `${lat.toFixed(4)}, ${lon.toFixed(4)}`, lon, lat));
+      },
+      (h) => reddet(new Error(KONUM_HATALARI[h.code] ?? "Konum alınamadı.")),
+      { timeout: KONUM_ZAMAN_ASIMI_MS, maximumAge: 60000 },
+    );
+  });
+}
+
 // Koordinat girildiyse tek öneri üretir (servise sormaz); Türkiye dışındaysa hata fırlatır. Koordinat değilse null.
 export function koordinatOnerisi(metin) {
   const k = koordinatCoz(metin);
