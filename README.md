@@ -2,6 +2,8 @@
 
 Canlı sürüm: https://symnistaken.github.io/FuzzyMile/
 
+Sınav için iki sistemin elle çözülmüş örnekleri: [docs/SINAV_ORNEKLERI.md](docs/SINAV_ORNEKLERI.md)
+
 Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlayıcı. Bulanık Mantık dersi projesi. Adı "The Green Mile" filminden esinlenir: bulanık mantıkla gidilen her mil.
 
 Türkiye'nin 81 ilinden başlangıç ve varış seçilir; 3B bir araba Türkiye haritası üzerinde rotayı izler. Bir bulanık sistem her yol parçasında tüketimi tahmin eder, ikinci bir bulanık sistem kalan bataryaya ve önündeki yola bakarak ne zaman şarj edilmesi gerektiğine karar verir.
