@@ -171,6 +171,7 @@ function oynatDurdur(oyna = !durum.oynuyor) {
   if (oyna && durum.km >= bitisKm()) konumaGit(0);
   durum.oynuyor = oyna;
   $("oynat").textContent = oyna ? "Duraklat" : "Oynat";
+  $("oynat").classList.toggle("oynuyor", oyna); // simge CSS ile değişir
   if (oyna) { sekmeSec("tuketim"); requestAnimationFrame(dongu); }
 }
 
