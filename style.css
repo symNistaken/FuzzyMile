@@ -142,7 +142,8 @@ body.sagKapali .katmanlar { right: 62px; }
   .secenekler button { flex: none; height: 38px; }
   .arama .durum { margin: 4px 0 0; }
 
-  .katmanlar { top: calc(var(--harita-ust) + 8px); left: 8px; right: auto; }
+  .katmanlar { top: auto; bottom: calc(var(--harita-alt) + 4px); left: 8px; right: auto; transition: bottom .22s cubic-bezier(.2, .8, .2, 1); }
+  html[data-sayfa-boy=buyuk] .katmanlar { display: none; }
   .panelAc, body.sagKapali .panelAc { display: none !important; }
   .maplibregl-ctrl-top-right { top: calc(var(--harita-ust) + 4px); }
 

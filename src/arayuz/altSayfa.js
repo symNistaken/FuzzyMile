@@ -17,6 +17,7 @@ const yukseklik = (boy) => {
 
 function uygula(boy, bildir = true) {
   sayfa.dataset.boy = boy;
+  document.documentElement.dataset.sayfaBoy = boy; // Harita/Uydu düğmeleri büyük sayfada gizlenir
   const px = telefon.matches ? yukseklik(boy) : null;
   sayfa.style.setProperty("--sayfa-yuk", px ? `${px}px` : "");
   // Harita rotayı sayfanın üstünde çerçeveler: yükseklik CSS'e px olarak bildirilir.
