@@ -81,3 +81,16 @@ if (sayfa) {
   addEventListener("resize", () => uygula(sayfa.dataset.boy, false));
   uygula(sayfa.dataset.boy, false);
 }
+
+// Masaüstünde alttaki grafik küçültülebilir: yalnızca oynatıcı şeridi kalır, harita alanı genişler.
+const altDugme = document.getElementById("altKucult");
+if (altDugme) {
+  altDugme.addEventListener("click", () => {
+    const kucuk = document.documentElement.classList.toggle("altKucuk");
+    altDugme.setAttribute("aria-expanded", String(!kucuk));
+    const ad = kucuk ? "Grafiği büyüt" : "Grafiği küçült";
+    altDugme.title = ad;
+    altDugme.setAttribute("aria-label", ad);
+    window.dispatchEvent(new CustomEvent("sayfaboyut")); // harita rotayı yeniden çerçeveler
+  });
+}

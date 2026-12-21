@@ -197,3 +197,14 @@ body.sagKapali .katmanlar { right: 62px; }
 
 /* .sutun haritayı engellemesin diye tıklamayı geçirir; içindeki her şey yeniden tıklanabilir olmalı */
 .sutun > *, .sayfa, .sayfa *, .panelAc { pointer-events: auto; }
+
+/* Grafik küçültme (masaüstü): alt kart yalnızca oynatıcı şeridi kadar kalır */
+.altKucult { margin-left: 4px; flex: none; transition: transform .2s; }
+html.altKucuk .altKucult { transform: rotate(180deg); }
+.anlik + .altKucult { margin-left: 0; }
+@media (min-width: 801px) {
+  html.altKucuk { --harita-alt: 86px; }
+  html.altKucuk .alt { height: auto; padding-bottom: 10px; }
+  html.altKucuk .alt .profil, html.altKucuk .alt .lejant { display: none; }
+}
+@media (max-width: 800px) { .altKucult { display: none; } }
