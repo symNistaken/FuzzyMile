@@ -5,7 +5,7 @@ Bulanık mantık dersi projesi. Elektrikli bir araç seçilen rotada ilerlerken 
 1. **Tüketim sistemi:** hız, sıcaklık ve eğimden her rota parçasının tüketimini (kWh/100 km) tahmin eder. Batarya bu tüketime göre düşer.
 2. **Şarj kararı sistemi:** kalan batarya, sıradaki istasyona mesafe ve önündeki yolun zorluğundan şarj aciliyetini çıkarır (bekleyebilir / yakında şarj et / hemen şarj et).
 
-Kullanıcı 81 ilden başlangıç ve varış seçer. Rota eğik (3B) Türkiye haritasında gösterilir; 3B bir araba (three.js) rotada ilerler, kamera arabayı takip etmez. Rota için tek bir ortalama sıcaklık seçilir (kış/yaz karşılaştırması).
+Kullanıcı başlangıç ve varışı 81 il merkezinden, OpenStreetMap'te (Photon) aradığı herhangi bir yerden, koordinattan, anlık konumundan ya da haritaya tıklayarak seçer (aranan yerler canlı rota ister; servisler düşerse yalnızca iller). Rota eğik (3B) Türkiye haritasında gösterilir; 3B bir araba (three.js) rotada ilerler, kamera arabayı takip etmez. Rota için tek bir ortalama sıcaklık seçilir (kış/yaz karşılaştırması).
 
 Proje sınıfta sunulacak ve sınavda anlatılacak. Bu yüzden **açıklanabilirlik, süsten önemlidir**: her bulanık adım (bulanıklaştırma, kural gücü, birleştirme, durulaştırma) arayüzde görünür olmalı.
 

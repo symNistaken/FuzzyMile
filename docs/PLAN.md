@@ -44,6 +44,7 @@ Bir maddeye başlarken `Kim` sütununa adını yaz, durumu güncelle: `-` bekliy
 | 4.1 | 3-4 hazır rota (ör. İstanbul–Ankara, Bolu Dağı geçişi, şehir içi) | symNistaken | bitti (3 rota) |
 | 4.2 | Rotalara şarj istasyonu noktaları | symNistaken | bitti |
 | 4.3 | 81 il seçimi, 16 büyük şehir arası 120 hazır rota, diğerleri canlı | symNistaken | bitti |
+| 4.4 | Serbest konum: OSM (Photon) ile yazdıkça öneri, anlık konum, haritadan seçim, servis sağlık kontrolü, servis düşerse yalnızca iller | Eren | bitti (`eren/serbest-konum` dalı, PR bekliyor) |
 
 ### 5. Arayüz
 | # | Görev | Kim | Durum |
@@ -53,6 +54,7 @@ Bir maddeye başlarken `Kim` sütununa adını yaz, durumu güncelle: `-` bekliy
 | 5.3 | Anlık bulanık adımlar paneli (üyelikler, çalışan kurallar, durulaştırma) | symNistaken | bitti (üyelik ve çıkış/ağırlık merkezi grafikleriyle) |
 | 5.4 | Kış/yaz karşılaştırması | symNistaken | bitti (sonuç panelinde tablo) |
 | 5.5 | Yeni arayüz: tam ekran harita, yüzen paneller, uydu katmanı, 3B araba | symNistaken | bitti (ilk sürüm) |
+| 5.6 | Arayüz yeniden tasarımı: Google Haritalar benzeri düzen, telefonda alt sayfa, simgeli düğmeler | Eren | bitti (`eren/tasarim`, PR bekliyor) |
 
 ### 6. Teslim
 | # | Görev | Kim | Durum |

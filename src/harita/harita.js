@@ -86,6 +86,10 @@ export async function haritaKur(kap, bosluk) {
   map.on("mouseenter", "istasyon", () => { map.getCanvas().style.cursor = "pointer"; });
   map.on("mouseleave", "istasyon", () => { map.getCanvas().style.cursor = ""; });
 
+  // Haritadan yer seçimi: boş bir noktaya tıklanınca uygulama bir seçim kutusu açar (istasyon tıklaması ayrıdır).
+  // closeOnClick kapalı: açık kutu varken yeni bir noktaya tıklamak kutuyu kapatmak yerine taşır.
+  const secimKutu = new ml.Popup({ closeButton: true, closeOnClick: false, offset: 8, maxWidth: "280px", className: "secimKutu" });
+
   // 3B araba; olmazsa düz işaretçi
   let araba3b = await araba3bKur(map, ml).catch((h) => { console.warn(h); return null; });
   let isaret = null;
@@ -135,5 +139,14 @@ export async function haritaKur(kap, bosluk) {
       map.setLayoutProperty("uydu", "visibility", ad === "uydu" ? "visible" : "none");
     },
     yenidenBoyutla() { map.resize(); },
+    // Boş bir noktaya tıklanınca fn([boylam, enlem]) çağrılır; sürükleme tıklama sayılmaz.
+    tikla(fn) {
+      map.on("click", (e) => {
+        if (map.queryRenderedFeatures(e.point, { layers: ["istasyon"] }).length) return;
+        fn([e.lngLat.lng, e.lngLat.lat]);
+      });
+    },
+    balonAc(konum, icerik) { secimKutu.setLngLat(konum).setDOMContent(icerik).addTo(map); },
+    balonKapat() { secimKutu.remove(); },
   };
 }

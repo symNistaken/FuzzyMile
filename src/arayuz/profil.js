@@ -98,7 +98,8 @@ export function profilKur(tuval, atla) {
     const km = ((e.clientX - left - P.l) / (width - P.l - P.r)) * rota.uzunlukKm;
     atla(Math.min(rota.uzunlukKm, Math.max(0, km)));
   });
-  window.addEventListener("resize", () => { ciz(); });
+  // Pencere ya da panel (alt sayfa, sekme) boyutu değişince yeniden çizilir.
+  new ResizeObserver(() => ciz()).observe(tuval);
 
   return {
     ayarla(r, s) { rota = r; sim = s; ciz(); },

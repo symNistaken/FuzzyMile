@@ -17,7 +17,7 @@ Elektrikli araç sürücüsünün uzun yolda iki sorusu vardır:
 
 ## 2. Sistemin genel yapısı
 
-Kullanıcı Türkiye'nin 81 ilinden bir başlangıç ve bir varış seçer, bir mevsim (ortalama sıcaklık), başlangıç şarjını ve batarya kapasitesini girer. Rota 1 km'lik parçalara bölünür ve araç parça parça ilerletilir.
+Kullanıcı Türkiye'de bir başlangıç ve bir varış seçer (81 il merkezi, OpenStreetMap'te aranan herhangi bir yer, koordinat, anlık konum ya da haritada bir nokta), bir mevsim (ortalama sıcaklık), başlangıç şarjını ve batarya kapasitesini girer. Rota 1 km'lik parçalara bölünür ve araç parça parça ilerletilir.
 
 ```text
 Rota verisi (her 1 km için hız ve eğim) ──┐
@@ -156,6 +156,7 @@ B = bekleyebilir, YK = yakında şarj et, H = hemen şarj et.
 | Veri | Kaynak | Ayrıntı |
 |---|---|---|
 | İl merkezleri | OpenStreetMap | 81 il (`data/iller.json`) |
+| Yer arama | Photon (OpenStreetMap verisi) | Yazdıkça öneri (il, ilçe, mahalle, sokak); haritadan seçimde ters arama. Yalnızca Türkiye; servisler yanıt vermezse yalnızca il önerilir |
 | Güzergâh ve yol hızları | OSRM (OpenStreetMap tabanlı rota servisi) | Her yol parçasının serbest akış hızı |
 | Yükseklik ve eğim | AWS Terrain Tiles (terrarium) | Zoom 9 (~240 m çözünürlük), 500 m'de bir örnek, ±1 km kayan ortalama, eğim ±%8 ile sınırlı |
 | Şarj istasyonları | EPDK resmi şarj istasyonu listesi | 17.401 kayıttan halka açık ve DC (hızlı) soketli 8.161 istasyon; rotaya 1,5 km'den yakın olanlar, birbirine en az 15 km aralıklı |

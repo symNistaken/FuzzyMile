@@ -3,6 +3,9 @@ import { simuleEt } from "./simulasyon.js";
 import { tuketim } from "./bulanik/tuketim.js";
 import { sarj, SARJ_ESIGI } from "./bulanik/sarj.js";
 import { rotaKaynagiKur } from "./rota/rotaKaynagi.js";
+import { saglikKontrolu } from "./rota/yerArama.js";
+import { yerSeciciKur } from "./arayuz/yerSecici.js";
+import { secimIcerigi } from "./arayuz/haritaSecimi.js";
 import { haritaKur } from "./harita/harita.js";
 import { yedekKur } from "./harita/yedek.js";
 import { profilKur } from "./arayuz/profil.js";
@@ -12,23 +15,32 @@ const $ = (id) => document.getElementById(id);
 const HIZLAR = { yavas: 5, normal: 15, hizli: 40 }; // animasyon: saniyede kaç km
 const MOLA_MS = 1800; // şarj durağında animasyonun bekleme süresi
 const MEVSIMLER = [["Kış", -2], ["Bahar", 15], ["Yaz", 28]];
+const SAGLIK_ARALIK_MS = 60000; // arama, rota ve yükseklik servislerinin canlı kontrol aralığı
+const YOLA_UZAK_KM = 3;         // seçilen nokta yola bundan uzaksa kullanıcı uyarılır
 
-const durum = { rota: null, sim: null, km: 0, oynuyor: false, bekleme: 0, sonOlay: -1, sonParca: -1, istek: 0 };
+const durum = { rota: null, sim: null, km: 0, oynuyor: false, bekleme: 0, sonOlay: -1, sonParca: -1, istek: 0, serbestKonum: false };
 let gorunum = null, kaynak = null;
+const secici = {}; // { bas, bit }: Nereden / Nereye yer seçicileri
 
 const profil = profilKur($("profil"), (km) => konumaGit(km));
 
-// Haritada rota çerçevelenirken panellerin kapladığı alan
+// Haritada rota çerçevelenirken panellerin kapladığı alan.
+// Düzen CSS'te --harita-ust/-alt/-sol/-sag (px) ile bildirir; tanımlı değilse eski panel genişliklerinden hesaplanır.
 function bosluk() {
   const st = getComputedStyle(document.documentElement);
   const px = (ad) => parseFloat(st.getPropertyValue(ad));
-  const sagAcik = !document.body.classList.contains("sagKapali");
-  let left = px("--sol") + 50, right = sagAcik ? px("--sag") + 90 : 70;
-  const top = 70, bottom = px("--alt") + 50;
-  // Dar ekranda boşluklar haritadan büyük olursa MapLibre çerçeveleyemez: rotaya en az 300 px bırak.
-  const fazla = left + right + 300 - innerWidth;
+  let top, bottom, left, right;
+  if (Number.isFinite(px("--harita-sol"))) {
+    [top, bottom, left, right] = [px("--harita-ust"), px("--harita-alt"), px("--harita-sol"), px("--harita-sag")];
+  } else {
+    const sagAcik = !document.body.classList.contains("sagKapali");
+    [top, bottom, left, right] = [70, px("--alt") + 50, px("--sol") + 50, sagAcik ? px("--sag") + 90 : 70];
+  }
+  // Dar ekranda boşluklar haritadan büyük olursa MapLibre çerçeveleyemez: rotaya en az 300 px (telefonda 120 px) bırak.
+  const enAz = Math.min(300, innerWidth * 0.3);
+  const fazla = left + right + enAz - innerWidth;
   if (fazla > 0) { const k = Math.max(0, 1 - fazla / (left + right)); left *= k; right *= k; }
-  return { top, left, right, bottom: Math.min(bottom, Math.max(0, innerHeight - top - 200)) };
+  return { top, left, right, bottom: Math.min(bottom, Math.max(0, innerHeight - top - 120)) };
 }
 
 function ayarlar() {
@@ -160,6 +172,7 @@ function oynatDurdur(oyna = !durum.oynuyor) {
   if (oyna && durum.km >= bitisKm()) konumaGit(0);
   durum.oynuyor = oyna;
   $("oynat").textContent = oyna ? "Duraklat" : "Oynat";
+  $("oynat").classList.toggle("oynuyor", oyna); // simge CSS ile değişir
   if (oyna) { sekmeSec("tuketim"); requestAnimationFrame(dongu); }
 }
 
@@ -180,9 +193,10 @@ function durumYaz(metin, tur = "") {
 }
 
 async function rotaYukle() {
-  const a = $("bas").value, b = $("bit").value;
+  const a = secici.bas.yer(), b = secici.bit.yer();
+  if (!a || !b) return;
   oynatDurdur(false);
-  if (a === b) { durumYaz("Başlangıç ve varış farklı olmalı.", "hata"); return; }
+  if (a.konum[0] === b.konum[0] && a.konum[1] === b.konum[1]) { durumYaz("Başlangıç ve varış farklı olmalı.", "hata"); return; }
   const istek = ++durum.istek;
   durumYaz(kaynak.hazirMi(a, b) ? "Hazır rota yükleniyor…" : "Rota canlı hesaplanıyor…", "yukleniyor");
   try {
@@ -190,14 +204,30 @@ async function rotaYukle() {
     if (istek !== durum.istek) return; // bu arada başka bir rota seçildi
     durum.rota = rota;
     durum.km = 0;
-    durumYaz(`${rota.kaynak === "hazir" ? "Hazır rota" : "Canlı hesaplandı"}: ${sayi(rota.uzunlukKm)} km, ${rota.istasyonlar.length} şarj istasyonu.`);
+    const uyari = rota.yolaUzaklikKm > YOLA_UZAK_KM ? ` Seçilen nokta yola ${sayi(rota.yolaUzaklikKm, 1)} km uzak; rota en yakın yoldan başlar/biter.` : "";
+    durumYaz(`${rota.kaynak === "hazir" ? "Hazır rota" : "Canlı hesaplandı"}: ${sayi(rota.uzunlukKm)} km, ${rota.istasyonlar.length} şarj istasyonu.${uyari}`);
     yenidenHesapla();
     gorunum.tumRota();
   } catch (h) {
     if (istek !== durum.istek) return;
     console.error(h);
     durumYaz(navigator.onLine ? `Rota hesaplanamadı: ${h.message}` : "Bu şehir çifti için hazır rota yok; canlı hesaplama internet ister.", "hata");
+    saglikGuncelle(); // servis düştüyse arama kutusunu hemen kapat
   }
+}
+
+// Haritada seçim kutusundaki "Buradan" / "Buraya": yeri ilgili kutuya yazar ve rotayı hesaplar.
+function haritadanSec(hedef, yer) {
+  secici[hedef].ayarla(yer);
+  gorunum.balonKapat();
+  rotaYukle();
+}
+
+// --- Serbest konum: servis sağlığı ---
+async function saglikGuncelle() {
+  const { serbestKonum } = await saglikKontrolu();
+  durum.serbestKonum = serbestKonum;
+  $("aramaKapali").hidden = serbestKonum; // servisler kapalıyken yalnızca il önerileri çıkar
 }
 
 function sekmeSec(ad) {
@@ -207,19 +237,31 @@ function sekmeSec(ad) {
 
 async function basla() {
   kaynak = await rotaKaynagiKur();
-  const secenek = kaynak.iller.map((i) => `<option>${i.il}</option>`).join("");
-  $("bas").innerHTML = secenek;
-  $("bit").innerHTML = secenek;
-  $("bas").value = "İstanbul";
-  $("bit").value = "Ankara";
+  for (const id of ["bas", "bit"]) {
+    secici[id] = yerSeciciKur({
+      girdi: $(id), liste: $(id + "Liste"), iller: kaynak.iller,
+      uzakAktif: () => durum.serbestKonum, secildi: rotaYukle, hata: saglikGuncelle,
+    });
+  }
+  secici.bas.ayarla(kaynak.ilYeri("İstanbul"));
+  secici.bit.ayarla(kaynak.ilYeri("Ankara"));
+  saglikGuncelle();
+  setInterval(saglikGuncelle, SAGLIK_ARALIK_MS);
+  addEventListener("online", saglikGuncelle);
+  addEventListener("offline", saglikGuncelle);
 
   const yedekIstendi = new URLSearchParams(location.search).has("yedek"); // internetsiz sunum provası için
   gorunum = (!yedekIstendi && (await haritaKur($("harita"), bosluk))) || yedekKur($("harita"), kaynak.iller);
   document.body.classList.toggle("yedekGorunum", gorunum.tur === "yedek");
+  // Yedek görünümde gerçek harita yok, tıklayarak seçim yalnızca haritada çalışır.
+  gorunum.tikla?.((konum) => gorunum.balonAc(konum, secimIcerigi({ konum, aktif: durum.serbestKonum, sec: haritadanSec })));
 
-  $("bas").addEventListener("change", rotaYukle);
-  $("bit").addEventListener("change", rotaYukle);
-  $("degistir").addEventListener("click", () => { [$("bas").value, $("bit").value] = [$("bit").value, $("bas").value]; rotaYukle(); });
+  $("degistir").addEventListener("click", () => {
+    const [a, b] = [secici.bas.yer(), secici.bit.yer()];
+    secici.bas.ayarla(b);
+    secici.bit.ayarla(a);
+    rotaYukle();
+  });
 
   document.querySelectorAll("[data-sicaklik]").forEach((d) => d.addEventListener("click", () => {
     $("sicaklik").value = d.dataset.sicaklik;
@@ -237,6 +279,13 @@ async function basla() {
   $("basaSar").addEventListener("click", () => { oynatDurdur(false); konumaGit(0); gorunum.tumRota(); });
 
   document.querySelectorAll("[data-sekme]").forEach((b) => b.addEventListener("click", () => sekmeSec(b.dataset.sekme)));
+  // Telefon/masaüstü düzeni değişince (ekran döndürme, pencere yeniden boyutlama) rota yeniden çerçevelenir.
+  matchMedia("(max-width: 800px)").addEventListener("change", () => { if (durum.rota) gorunum.tumRota(); });
+  let sayfaZamanlayici = null;
+  addEventListener("sayfaboyut", () => { // alt sayfa yüksekliği değişti: kısa bekleyip rotayı yeniden çerçevele
+    clearTimeout(sayfaZamanlayici);
+    sayfaZamanlayici = setTimeout(() => { if (durum.rota) gorunum.tumRota(); }, 260);
+  });
   const sagPanel = (acik) => {
     document.body.classList.toggle("sagKapali", !acik);
     $("bulanik").hidden = !acik;
