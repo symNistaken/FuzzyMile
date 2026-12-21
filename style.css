@@ -5,7 +5,7 @@
   --sag: 380px; --bosluk: 12px;
   /* Harita rotayı çerçevelerken kartların kapladığı alan (px; uygulama.js bosluk() okur) */
   --harita-ust: 76px; --harita-alt: 262px; --harita-sol: 452px; --harita-sag: 450px;
-  font-family: Roboto, "Segoe UI", system-ui, Arial, sans-serif; font-size: 14px; color: var(--metin);
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 14px; color: var(--metin);
   scrollbar-color: #c3c9c6 transparent; scrollbar-width: thin;
 }
 body.sagKapali { --harita-sag: 90px; }
