@@ -172,8 +172,8 @@ body.sagKapali .katmanlar { right: 62px; }
 
 /* ===== Varyant B: tek sol panel, sekmeyle bölüm değiştirme (masaüstü); telefonda alt sayfa A ile aynı ===== */
 @media (min-width: 801px) {
-  :root { --harita-sag: 90px; --harita-sol: 452px; --harita-alt: 262px; }
-  body.sagKapali { --harita-sag: 90px; }
+  :root { --harita-sag: 150px; --harita-sol: 452px; --harita-alt: 262px; }
+  body.sagKapali { --harita-sag: 150px; }
   .sutun { width: 400px; }
   .sayfa { display: flex; flex-direction: column; flex: 1; min-height: 0; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(32, 33, 36, .3); overflow: hidden; }
   .sayfaUst { display: block; flex: none; }
