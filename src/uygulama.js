@@ -142,14 +142,15 @@ function konumaGit(km) {
 let oncekiZaman = null;
 function dongu(zaman) {
   if (!durum.oynuyor) { oncekiZaman = null; return; }
-  const dt = oncekiZaman === null ? 0 : (zaman - oncekiZaman) / 1000;
+  // Kareler arası süre en çok 0,1 sn sayılır: sekme arka planda kaldıysa araç ileri sıçramasın.
+  const dt = oncekiZaman === null ? 0 : Math.min(0.1, (zaman - oncekiZaman) / 1000);
   oncekiZaman = zaman;
   if (durum.bekleme > 0) durum.bekleme -= dt * 1000;
   else {
     const yeniKm = Math.min(bitisKm(), durum.km + dt * HIZLAR[$("hizSecimi").value]);
     const olay = cerceve(yeniKm);
     if (olay?.durdu) durum.bekleme = MOLA_MS;
-    if (yeniKm >= bitisKm()) { oynatDurdur(false); return; }
+    if (yeniKm >= bitisKm()) { oncekiZaman = null; oynatDurdur(false); return; } // sıfırlanmazsa sonraki oynatmada ilk kare sona atlar
   }
   requestAnimationFrame(dongu);
 }
