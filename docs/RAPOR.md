@@ -229,7 +229,7 @@ Van çevresinde 240 km'lik gerçek bir boşluk var. %80'e kadar şarjla bu boşl
 - **Sol panel:** il seçimi, mevsim, başlangıç şarjı, batarya kapasitesi, sonuç özeti ve kış/bahar/yaz karşılaştırması.
 - **Harita:** Türkiye eğik ve arazili. Rota tüketime göre renklendirilir (mavi geri kazanım, yeşil az, kırmızı çok). İstasyonlar şarj edilenler yeşil olacak şekilde gösterilir. 3B araba rotada ilerler.
 - **Alt şerit:** yükseklik profili, batarya çizgisi, tüketim şeridi ve şarj molaları; tıklanan noktaya atlanır.
-- **Sağ panel:** aracın o anki parçası için tüketim sisteminin, son istasyondaki karar için şarj sisteminin dört adımı; üyelik grafikleri, çalışan kurallar ve min hesapları, kırpılmış alan ve ağırlık merkezi.
+- **Bulanık mantık sekmesi** (sol panelde): aracın o anki parçası için tüketim sisteminin, son istasyondaki karar için şarj sisteminin dört adımı; üyelik grafikleri, çalışan kurallar ve min hesapları, kırpılmış alan ve ağırlık merkezi.
 - İnternet yoksa harita yerine sade bir kuşbakışı çizim gösterilir; hazır rotalar yine çalışır.
 
 ## 12. Kaynaklar

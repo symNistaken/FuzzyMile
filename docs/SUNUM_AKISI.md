@@ -28,13 +28,14 @@ Sunum PowerPoint değil: **projeyi açıp üzerinden anlatıyoruz.** Bu belge, u
 
 ### 2. Ekranı tanıt (1 dk)
 
-- **Sol:** nereden/nereye (il, ilçe ya da sokak yazınca öneri çıkar; haritaya tıklayıp da seçilebilir), mevsim (tüm rota için tek ortalama sıcaklık), başlangıç şarjı, batarya. Altta sonuç: 444 km, 3 şarj molası, ortalama 22,8 kWh/100 km, 6 sa 8 dk.
+- **Sol üst kart:** nereden/nereye (il, ilçe ya da sokak yazınca öneri çıkar; haritaya tıklayıp da seçilebilir) ve mevsim düğmeleri (tüm rota için tek ortalama sıcaklık).
+- **Sol alt kart, iki sekme:** **Ayarlar** (özel sıcaklık, başlangıç şarjı, batarya, sonuç, mevsim karşılaştırması) ve **Bulanık mantık** (iki sistemin adımları). Ayarlar'daki sonuç: 444 km, 3 şarj molası, ortalama 22,8 kWh/100 km, 6 sa 8 dk.
 - **Harita:** Rota tüketime göre renkli (yeşil az, kırmızı çok). Beyaz noktalar EPDK'dan alınan gerçek hızlı şarj istasyonları, yeşil olanlar aracın durduğu yerler.
-- **Alt:** Yükseklik profili (gri), batarya çizgisi (koyu), şarj molaları (yeşil dikey çizgi). Batarya çizgisinin her yükselişi bir şarj.
+- **Alt kart:** Oynat / Başa sar / hız seçimi; sağ üstte aracın anlık konumu, bataryası, hızı, eğimi, rakımı ve tüketimi. Grafikte yükseklik profili (gri), batarya çizgisi (koyu), şarj molaları (yeşil dikey çizgi), geçilen istasyonlar (kesikli çizgi); en alttaki renkli şerit tüketim (mavi geri kazanım, yeşil az, kırmızı çok). Batarya çizgisinin her yükselişi bir şarj.
 
 ### 3. 1. sistem: tüketim (2 dk)
 
-**Ekran:** "Oynat"a bas, araç birkaç km gitsin, "Duraklat". Sağ panelde **1. Tüketim** sekmesi.
+**Ekran:** "Oynat"a bas, araç birkaç km gitsin, "Duraklat". Soldaki **Bulanık mantık** sekmesine geç; içinde **1. Tüketim** alt sekmesi açık olsun. (Oynat bu sekmeyi kendiliğinden açmaz.)
 
 **Söylenecek:** "Rota 1 km'lik parçalara bölündü. Her parçanın hızı ve eğimi gerçek veriden geliyor. Sistem her parçada üç girdiye bakıyor: hız, sıcaklık, eğim."
 
@@ -46,13 +47,13 @@ Paneli yukarıdan aşağı oku:
 
 ### 4. 2. sistem: şarj kararı ve iki sistemin zinciri (3 dk) ← sunumun en önemli kısmı
 
-**Ekran:** Alttaki profilde **km 130** civarına tıkla (km 126'daki "ZİRVE ET" istasyonunun hemen ilerisi; tam üstüne tıklanırsa bir önceki istasyon görünebilir). Sağda **2. Şarj kararı** sekmesi açılır.
+**Ekran:** Alttaki profilde **km 130** civarına tıkla (km 126'daki "ZİRVE ET" istasyonunun hemen ilerisi; tam üstüne tıklanırsa bir önceki istasyon görünebilir). Bulanık mantık sekmesinde **2. Şarj kararı** kendiliğinden açılır.
 
 **Söylenecek:** "Araç her istasyona geldiğinde ikinci sistem 'burada şarj edeyim mi?' diye soruyor. Üç girdisi var: kalan batarya, sıradaki istasyonun uzaklığı ve yol zorluğu. **Yol zorluğu 1. sistemin çıktısı:** bu istasyondan sıradakine kadar tahmin edilen ortalama tüketim. Yani iki sistem zincirleme çalışıyor."
 
 - Baharda burada: batarya %45, sıradaki istasyon 27 km, yol zorluğu 23,7 → **aciliyet 54 → eşik 55'in hemen altında, devam ediyor.**
 
-**Ekran:** Soldan **Kış −2 °C**'ye bas (araç aynı yerde kalır).
+**Ekran:** Üstteki **Kış −2 °C** düğmesine bas (araç aynı yerde kalır).
 
 - Kışın aynı istasyonda: batarya %37, yol zorluğu 27,5 → **aciliyet 63 → şarj ediyor.**
 
@@ -62,19 +63,19 @@ Paneli yukarıdan aşağı oku:
 
 ### 5. Mevsim karşılaştırması (1 dk)
 
-**Ekran:** Sol paneldeki "Mevsim karşılaştırması" tablosu.
+**Ekran:** **Ayarlar** sekmesinde, Sonuç'un altındaki "Mevsim karşılaştırması" tablosu.
 
 **Söylenecek:** "Aynı rota kışın 26,0, yazın 21,6 kWh/100 km. 120 hazır rotanın hepsinde baktık: kışın tüketim yaza göre %31 fazla, şarj molası neredeyse iki katı (9,0'a karşı 4,9). 120 rotanın hepsi üç mevsimde de hedefe varıyor."
 
 ### 6. Geri kazanım (1 dk, isteğe bağlı)
 
-**Ekran:** Nereden **Bursa**, nereye **Eskişehir**. "Özel değer"e **20** yaz. Profilde **km 29**'a tıkla.
+**Ekran:** Nereden kutusuna **Bursa** yazıp "Bursa il merkezi" önerisini seç; nereye için aynı şekilde **Eskişehir** (hazır rota, 150 km). **Ayarlar** sekmesinde "Özel sıcaklık"a **20** yaz. Sonra **Bulanık mantık** sekmesine geç ve profilde **km 29**'a tıkla (alt kartta "Konum 29" ve "Tüketim −1,4" görünene kadar biraz sağa/sola tıkla). Profile tıklayınca "2. Şarj kararı" açılırsa **1. Tüketim**'e geç.
 
-**Söylenecek:** "İnişte elektrikli araç motoru jeneratör gibi çalıştırır, bataryayı biraz doldurur. Bunun için çıkışta negatif bir 'geri kazanım' kümesi var. Burada eğim yaklaşık %−4, hız 65, hava ılıman: tüketim **−1,4 kWh/100 km**, yani batarya çok az doluyor." (Sağ panelde 'Geri kazanım' kümesi kırpılmış görünür.)
+**Söylenecek:** "İnişte elektrikli araç motoru jeneratör gibi çalıştırır, bataryayı biraz doldurur. Bunun için çıkışta negatif bir 'geri kazanım' kümesi var. Burada eğim yaklaşık %−4, hız 65, hava ılıman: tüketim **−1,4 kWh/100 km**, yani batarya çok az doluyor." (1. Tüketim sekmesinde eğim "iniş" kümesinde, çalışan kurallar "geri kazanım" sonucunu veriyor.)
 
 ### 7. Canlı rota ve harita (1 dk, internet varsa)
 
-**Ekran:** Nereden **Muğla**, nereye **Sinop**. Altında "Rota canlı hesaplanıyor…" yazar, yaklaşık 10 saniye sürer.
+**Ekran:** Önce **Bahar**'a bas (özel sıcaklık 15'e döner). Nereden kutusuna **Muğla** yazıp "Muğla il merkezi"ni seç (listede Kastamonu'daki "Muğlas" köyü de çıkar, ona dikkat), nereye için **Sinop il merkezi**. Kutuların altında önce "Rota canlı hesaplanıyor…", sonra "Arazi yüksekliği okunuyor…" yazar; yaklaşık 10 saniye sonra "Canlı hesaplandı: 1.053 km, 33 şarj istasyonu" gelir.
 
 **Söylenecek:** "16 büyük şehir arasındaki 120 rota hazır, internetsiz çalışıyor. Diğer il çiftleri tarayıcıda canlı hesaplanıyor: güzergâh OSRM'den, yükseklik uydu kaynaklı arazi verisinden, istasyonlar EPDK'nın resmi listesinden. 81 ilin hepsi ve OpenStreetMap'te aranan herhangi bir yer seçilebiliyor." (1.053 km, 6 mola.)
 
