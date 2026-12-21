@@ -194,3 +194,6 @@ body.sagKapali .katmanlar { right: 62px; }
   .katmanlar { right: 62px; }
   .alt { left: 424px; }
 }
+
+/* .sutun haritayı engellemesin diye tıklamayı geçirir; içindeki her şey yeniden tıklanabilir olmalı */
+.sutun > *, .sayfa, .sayfa *, .panelAc { pointer-events: auto; }
