@@ -54,6 +54,7 @@ Bir maddeye başlarken `Kim` sütununa adını yaz, durumu güncelle: `-` bekliy
 | 5.3 | Anlık bulanık adımlar paneli (üyelikler, çalışan kurallar, durulaştırma) | symNistaken | bitti (üyelik ve çıkış/ağırlık merkezi grafikleriyle) |
 | 5.4 | Kış/yaz karşılaştırması | symNistaken | bitti (sonuç panelinde tablo) |
 | 5.5 | Yeni arayüz: tam ekran harita, yüzen paneller, uydu katmanı, 3B araba | symNistaken | bitti (ilk sürüm) |
+| 5.6 | Arayüz yeniden tasarımı: Google Haritalar benzeri düzen, telefonda alt sayfa, simgeli düğmeler | Eren | bitti (`eren/tasarim`, PR bekliyor) |
 
 ### 6. Teslim
 | # | Görev | Kim | Durum |
