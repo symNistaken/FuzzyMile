@@ -44,7 +44,7 @@ Bir maddeye başlarken `Kim` sütununa adını yaz, durumu güncelle: `-` bekliy
 | 4.1 | 3-4 hazır rota (ör. İstanbul–Ankara, Bolu Dağı geçişi, şehir içi) | symNistaken | bitti (3 rota) |
 | 4.2 | Rotalara şarj istasyonu noktaları | symNistaken | bitti |
 | 4.3 | 81 il seçimi, 16 büyük şehir arası 120 hazır rota, diğerleri canlı | symNistaken | bitti |
-| 4.4 | Serbest konum: OSM (Photon) ile yazdıkça öneri, servis sağlık kontrolü, servis düşerse yalnızca iller | Eren | bitti (`eren/serbest-konum` dalı, PR bekliyor) |
+| 4.4 | Serbest konum: OSM (Photon) ile yazdıkça öneri, anlık konum, haritadan seçim, servis sağlık kontrolü, servis düşerse yalnızca iller | Eren | bitti (`eren/serbest-konum` dalı, PR bekliyor) |
 
 ### 5. Arayüz
 | # | Görev | Kim | Durum |

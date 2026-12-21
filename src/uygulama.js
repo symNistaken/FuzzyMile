@@ -5,6 +5,7 @@ import { sarj, SARJ_ESIGI } from "./bulanik/sarj.js";
 import { rotaKaynagiKur } from "./rota/rotaKaynagi.js";
 import { saglikKontrolu } from "./rota/yerArama.js";
 import { yerSeciciKur } from "./arayuz/yerSecici.js";
+import { secimIcerigi } from "./arayuz/haritaSecimi.js";
 import { haritaKur } from "./harita/harita.js";
 import { yedekKur } from "./harita/yedek.js";
 import { profilKur } from "./arayuz/profil.js";
@@ -207,6 +208,13 @@ async function rotaYukle() {
   }
 }
 
+// Haritada seçim kutusundaki "Buradan" / "Buraya": yeri ilgili kutuya yazar ve rotayı hesaplar.
+function haritadanSec(hedef, yer) {
+  secici[hedef].ayarla(yer);
+  gorunum.balonKapat();
+  rotaYukle();
+}
+
 // --- Serbest konum: servis sağlığı ---
 async function saglikGuncelle() {
   const { serbestKonum } = await saglikKontrolu();
@@ -237,6 +245,8 @@ async function basla() {
   const yedekIstendi = new URLSearchParams(location.search).has("yedek"); // internetsiz sunum provası için
   gorunum = (!yedekIstendi && (await haritaKur($("harita"), bosluk))) || yedekKur($("harita"), kaynak.iller);
   document.body.classList.toggle("yedekGorunum", gorunum.tur === "yedek");
+  // Yedek görünümde gerçek harita yok, tıklayarak seçim yalnızca haritada çalışır.
+  gorunum.tikla?.((konum) => gorunum.balonAc(konum, secimIcerigi({ konum, aktif: durum.serbestKonum, sec: haritadanSec })));
 
   $("degistir").addEventListener("click", () => {
     const [a, b] = [secici.bas.yer(), secici.bit.yer()];

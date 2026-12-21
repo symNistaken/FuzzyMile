@@ -4,6 +4,8 @@
 import { KARO_ADRESI } from "./yukseklik.js";
 
 const PHOTON = "https://photon.komoot.io/api/";
+const PHOTON_TERS = "https://photon.komoot.io/reverse";
+const TERS_YARICAP_KM = 1; // tıklanan noktaya bu kadar yakın kayıtlı yer aranır
 const OSRM = "https://router.project-osrm.org";
 const ZAMAN_ASIMI_MS = 5000;
 const UZAK_GETIRILEN = 12; // sıralayınca ilçe ve iller kesilmesin diye fazla istenir
@@ -116,7 +118,12 @@ export function koordinatOnerisi(metin) {
   const k = koordinatCoz(metin);
   if (!k) return null;
   if (!turkiyedeMi(k.boylam, k.enlem)) throw new Error("Koordinat Türkiye sınırları dışında (enlem, boylam sırasıyla yazın).");
-  return [oneri(`${k.enlem.toFixed(4)}, ${k.boylam.toFixed(4)}`, "Girilen koordinat", k.boylam, k.enlem)];
+  return [koordinatYeri(k.boylam, k.enlem, "Girilen koordinat")];
+}
+
+// Yalnızca koordinatı bilinen yer (adı koordinatın kendisi). Haritadan seçimde adres bulunamazsa da bu kullanılır.
+export function koordinatYeri(lon, lat, ayrinti = "") {
+  return oneri(`${lat.toFixed(4)}, ${lon.toFixed(4)}`, ayrinti, lon, lat);
 }
 
 // Sıralama önceliği (küçük = önce): il ve ilçe, şehir/kasaba, köy, mahalle, sokak/cadde, diğer yerler.
@@ -159,6 +166,25 @@ export function tekrarsiz(oneriler) {
     gorulen.add(anahtar);
     return true;
   });
+}
+
+// Ters arama sonucunu (en yakın kayıtlı yer) tıklanan koordinata bağlar: konum tıklanan nokta, ad ve etiket bulunan yerdir.
+// Adı olmayan kayıtlarda (ör. sadece kapı numarası) sokak, mahalle ya da ilçe adı kullanılır; hiçbiri yoksa null.
+export function tersOnerisi(f, lon, lat) {
+  const p = f?.properties;
+  const ad = p?.name ?? p?.street ?? p?.district ?? p?.city;
+  if (!ad) return null;
+  const bagli = bagliYerler({ ...p, name: ad });
+  return { ...oneri(ad, bagli.join(", ") || p.country || "", lon, lat), etiket: [ad, ...bagli].join(", ") };
+}
+
+// Haritada tıklanan noktaya en yakın kayıtlı yer; yoksa null. Hata durumunda Error fırlatır.
+export async function tersAra(lon, lat, sinyal) {
+  const adres = `${PHOTON_TERS}?lon=${lon}&lat=${lat}&limit=1&radius=${TERS_YARICAP_KM}`;
+  const y = await zamanAsimliGetir(adres, sinyal, { "Accept-Language": "tr" });
+  if (!y.ok) throw new Error(`Arama servisi yanıt vermedi (${y.status})`);
+  const { features = [] } = await y.json();
+  return tersOnerisi(features[0], lon, lat);
 }
 
 // Photon'dan yer önerileri: ilçe ve iller önce, sonra köy ve mahalleler. Hata durumunda Error fırlatır; `sinyal` ile iptal edilebilir.

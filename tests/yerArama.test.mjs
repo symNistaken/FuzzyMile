@@ -1,7 +1,7 @@
 // Çalıştırma (proje kökünde): node --test tests/yerArama.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { anlikOneriGoster, photonOnerisi, tekrarsiz, yerSirasi, koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
+import { anlikOneriGoster, koordinatYeri, photonOnerisi, tekrarsiz, tersOnerisi, yerSirasi, koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
 
 const iller = [
   { il: "Adana", konum: [35.3, 37.0] },
@@ -108,4 +108,32 @@ test("aynı sokağın aynı mahalledeki parçaları tek öneri olur, farklı mah
   const f = (district, osm_value = "residential") => photonOnerisi(ozellik({ name: "Çağlar Sokak", osm_key: "highway", osm_value, district, city: "Pendik", state: "İstanbul" }));
   const sonuc = tekrarsiz([f("Velibaba"), f("Velibaba", "primary_link"), f("Batı")]);
   assert.deepEqual(sonuc.map((o) => o.ayrinti), ["Velibaba, Pendik, İstanbul", "Batı, Pendik, İstanbul"]);
+});
+
+test("koordinat yeri: ad koordinatın kendisi, konum [boylam, enlem], il değil", () => {
+  const yer = koordinatYeri(32.85, 39.92);
+  assert.equal(yer.ad, "39.9200, 32.8500");
+  assert.deepEqual(yer.konum, [32.85, 39.92]);
+  assert.equal(yer.il, false);
+});
+
+test("ters arama: konum tıklanan nokta, ad ve etiket bulunan yerdir", () => {
+  const f = ozellik({ name: "Çağlar Sokak", osm_key: "highway", district: "Velibaba", city: "Pendik", state: "İstanbul" });
+  const yer = tersOnerisi(f, 29.25, 40.91);
+  assert.deepEqual(yer.konum, [29.25, 40.91]);
+  assert.equal(yer.ad, "Çağlar Sokak");
+  assert.equal(yer.ayrinti, "Velibaba, Pendik, İstanbul");
+  assert.equal(yer.etiket, "Çağlar Sokak, Velibaba, Pendik, İstanbul");
+});
+
+test("ters arama: adı olmayan kayıtta sokak adı kullanılır", () => {
+  const f = ozellik({ housenumber: "5", street: "Menekşe 2 Caddesi", district: "Kızılay", city: "Çankaya", state: "Ankara" });
+  const yer = tersOnerisi(f, 32.85, 39.92);
+  assert.equal(yer.ad, "Menekşe 2 Caddesi");
+  assert.equal(yer.etiket, "Menekşe 2 Caddesi, Kızılay, Çankaya, Ankara");
+});
+
+test("ters arama: yakında kayıt ya da ad yoksa null döner", () => {
+  assert.equal(tersOnerisi(undefined, 34, 39), null);
+  assert.equal(tersOnerisi(ozellik({ osm_key: "place" }), 34, 39), null);
 });

@@ -28,7 +28,7 @@ Sunum PowerPoint değil: **projeyi açıp üzerinden anlatıyoruz.** Bu belge, u
 
 ### 2. Ekranı tanıt (1 dk)
 
-- **Sol:** 81 ilden nereden/nereye, mevsim (tüm rota için tek ortalama sıcaklık), başlangıç şarjı, batarya. Altta sonuç: 444 km, 3 şarj molası, ortalama 22,8 kWh/100 km, 6 sa 8 dk.
+- **Sol:** nereden/nereye (il, ilçe ya da sokak yazınca öneri çıkar; haritaya tıklayıp da seçilebilir), mevsim (tüm rota için tek ortalama sıcaklık), başlangıç şarjı, batarya. Altta sonuç: 444 km, 3 şarj molası, ortalama 22,8 kWh/100 km, 6 sa 8 dk.
 - **Harita:** Rota tüketime göre renkli (yeşil az, kırmızı çok). Beyaz noktalar EPDK'dan alınan gerçek hızlı şarj istasyonları, yeşil olanlar aracın durduğu yerler.
 - **Alt:** Yükseklik profili (gri), batarya çizgisi (koyu), şarj molaları (yeşil dikey çizgi). Batarya çizgisinin her yükselişi bir şarj.
 
@@ -76,7 +76,9 @@ Paneli yukarıdan aşağı oku:
 
 **Ekran:** Nereden **Muğla**, nereye **Sinop**. Altında "Rota canlı hesaplanıyor…" yazar, yaklaşık 10 saniye sürer.
 
-**Söylenecek:** "16 büyük şehir arasındaki 120 rota hazır, internetsiz çalışıyor. Diğer il çiftleri tarayıcıda canlı hesaplanıyor: güzergâh OSRM'den, yükseklik uydu kaynaklı arazi verisinden, istasyonlar EPDK'nın resmi listesinden. 81 ilin hepsi seçilebiliyor." (1.053 km, 6 mola.)
+**Söylenecek:** "16 büyük şehir arasındaki 120 rota hazır, internetsiz çalışıyor. Diğer il çiftleri tarayıcıda canlı hesaplanıyor: güzergâh OSRM'den, yükseklik uydu kaynaklı arazi verisinden, istasyonlar EPDK'nın resmi listesinden. 81 ilin hepsi ve OpenStreetMap'te aranan herhangi bir yer seçilebiliyor." (1.053 km, 6 mola.)
+
+Serbest konumu göstermek istersen: Nereye kutusuna **kadıköy** ya da bir sokak adı yaz, çıkan öneriyi seç; ya da haritada boş bir noktaya tıklayıp **Buraya**'yı seç. (Arama servisleri düşerse kutu yalnızca il önerir.)
 
 İstersen sağ üstteki **Uydu**'ya bas, haritayı fareyle döndür.
 

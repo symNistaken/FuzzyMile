@@ -131,3 +131,10 @@ body:not(.sagKapali) .harita.yedek { padding-right: calc(var(--sag) + 2 * var(--
   :root { --sag: 320px; --sol: 300px; }
 }
 
+
+.secimIcerik { font-size: 13px; line-height: 1.35; }
+.secimIcerik strong { display: block; }
+.secimIcerik small { display: block; color: var(--ikincil); font-size: 12px; margin-top: 2px; }
+.secimDugmeler { display: flex; gap: 6px; margin-top: 8px; }
+.secimDugmeler button { border: 1px solid #bbd8c9; background: #f4f9f6; border-radius: 8px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; }
+.secimDugmeler button:hover { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
