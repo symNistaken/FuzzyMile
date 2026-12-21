@@ -24,17 +24,23 @@ const secici = {}; // { bas, bit }: Nereden / Nereye yer seçicileri
 
 const profil = profilKur($("profil"), (km) => konumaGit(km));
 
-// Haritada rota çerçevelenirken panellerin kapladığı alan
+// Haritada rota çerçevelenirken panellerin kapladığı alan.
+// Düzen CSS'te --harita-ust/-alt/-sol/-sag (px) ile bildirir; tanımlı değilse eski panel genişliklerinden hesaplanır.
 function bosluk() {
   const st = getComputedStyle(document.documentElement);
   const px = (ad) => parseFloat(st.getPropertyValue(ad));
-  const sagAcik = !document.body.classList.contains("sagKapali");
-  let left = px("--sol") + 50, right = sagAcik ? px("--sag") + 90 : 70;
-  const top = 70, bottom = px("--alt") + 50;
-  // Dar ekranda boşluklar haritadan büyük olursa MapLibre çerçeveleyemez: rotaya en az 300 px bırak.
-  const fazla = left + right + 300 - innerWidth;
+  let top, bottom, left, right;
+  if (Number.isFinite(px("--harita-sol"))) {
+    [top, bottom, left, right] = [px("--harita-ust"), px("--harita-alt"), px("--harita-sol"), px("--harita-sag")];
+  } else {
+    const sagAcik = !document.body.classList.contains("sagKapali");
+    [top, bottom, left, right] = [70, px("--alt") + 50, px("--sol") + 50, sagAcik ? px("--sag") + 90 : 70];
+  }
+  // Dar ekranda boşluklar haritadan büyük olursa MapLibre çerçeveleyemez: rotaya en az 300 px (telefonda 120 px) bırak.
+  const enAz = Math.min(300, innerWidth * 0.3);
+  const fazla = left + right + enAz - innerWidth;
   if (fazla > 0) { const k = Math.max(0, 1 - fazla / (left + right)); left *= k; right *= k; }
-  return { top, left, right, bottom: Math.min(bottom, Math.max(0, innerHeight - top - 200)) };
+  return { top, left, right, bottom: Math.min(bottom, Math.max(0, innerHeight - top - 120)) };
 }
 
 function ayarlar() {
@@ -271,6 +277,8 @@ async function basla() {
   $("basaSar").addEventListener("click", () => { oynatDurdur(false); konumaGit(0); gorunum.tumRota(); });
 
   document.querySelectorAll("[data-sekme]").forEach((b) => b.addEventListener("click", () => sekmeSec(b.dataset.sekme)));
+  // Telefon/masaüstü düzeni değişince (ekran döndürme, pencere yeniden boyutlama) rota yeniden çerçevelenir.
+  matchMedia("(max-width: 800px)").addEventListener("change", () => { if (durum.rota) gorunum.tumRota(); });
   const sagPanel = (acik) => {
     document.body.classList.toggle("sagKapali", !acik);
     $("bulanik").hidden = !acik;

@@ -3,3 +3,7 @@ node_modules/
 Thumbs.db
 .vscode/
 .claude/settings.local.json
+
+# Claude tarafından oluşturulan belgeler (tasarım bağlamı)
+PRODUCT.md
+DESIGN.md
