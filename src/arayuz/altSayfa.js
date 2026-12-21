@@ -83,14 +83,34 @@ if (sayfa) {
 }
 
 // Masaüstünde alttaki grafik küçültülebilir: yalnızca oynatıcı şeridi kalır, harita alanı genişler.
+// Tutamaç tıklanınca değişir; aşağı sürüklenince küçülür, yukarı sürüklenince büyür.
 const altDugme = document.getElementById("altKucult");
 if (altDugme) {
-  altDugme.addEventListener("click", () => {
-    const kucuk = document.documentElement.classList.toggle("altKucuk");
+  const ESIK_PX = 12;
+  let baslangicY = null;
+  let surukledi = false;
+
+  const kucult = (kucuk) => {
+    document.documentElement.classList.toggle("altKucuk", kucuk);
     altDugme.setAttribute("aria-expanded", String(!kucuk));
     const ad = kucuk ? "Grafiği büyüt" : "Grafiği küçült";
     altDugme.title = ad;
     altDugme.setAttribute("aria-label", ad);
     window.dispatchEvent(new CustomEvent("sayfaboyut")); // harita rotayı yeniden çerçeveler
+  };
+
+  altDugme.addEventListener("pointerdown", (e) => { baslangicY = e.clientY; surukledi = false; altDugme.setPointerCapture(e.pointerId); });
+  altDugme.addEventListener("pointerup", (e) => {
+    if (baslangicY === null) return;
+    const fark = e.clientY - baslangicY;
+    baslangicY = null;
+    if (Math.abs(fark) < ESIK_PX) return; // tıklama: click olayı halleder
+    surukledi = true;
+    kucult(fark > 0);
+  });
+  altDugme.addEventListener("pointercancel", () => { baslangicY = null; });
+  altDugme.addEventListener("click", () => {
+    if (surukledi) { surukledi = false; return; }
+    kucult(!document.documentElement.classList.contains("altKucuk"));
   });
 }

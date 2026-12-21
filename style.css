@@ -198,13 +198,14 @@ body.sagKapali .katmanlar { right: 62px; }
 /* .sutun haritayı engellemesin diye tıklamayı geçirir; içindeki her şey yeniden tıklanabilir olmalı */
 .sutun > *, .sayfa, .sayfa *, .panelAc { pointer-events: auto; }
 
-/* Grafik küçültme (masaüstü): alt kart yalnızca oynatıcı şeridi kadar kalır */
-.altKucult { margin-left: 4px; flex: none; transition: transform .2s; }
-html.altKucuk .altKucult { transform: rotate(180deg); }
-.anlik + .altKucult { margin-left: 0; }
+/* Grafik küçültme (masaüstü): kartın üst kenarında tutamaç; küçülünce alt kart yalnızca oynatıcı şeridi kadar kalır */
+.altKucult { display: none; }
 @media (min-width: 801px) {
-  html.altKucuk { --harita-alt: 86px; }
+  .altKucult { display: grid; place-items: center; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 24px; border: 0; background: none; cursor: grab; touch-action: none; z-index: 1; }
+  .altKucult span { width: 40px; height: 4px; border-radius: 2px; background: #c3c9c6; transition: background .15s; }
+  .altKucult:hover span { background: #8a9490; }
+  .alt { padding-top: 22px; }
+  html.altKucuk { --harita-alt: 96px; }
   html.altKucuk .alt { height: auto; padding-bottom: 10px; }
   html.altKucuk .alt .profil, html.altKucuk .alt .lejant { display: none; }
 }
-@media (max-width: 800px) { .altKucult { display: none; } }
