@@ -119,40 +119,35 @@ export function koordinatOnerisi(metin) {
   return [oneri(`${k.enlem.toFixed(4)}, ${k.boylam.toFixed(4)}`, "Girilen koordinat", k.boylam, k.enlem)];
 }
 
-// OSM etiketinden Türkçe tür adı ve sıralama önceliği (küçük = önce). İlçe: admin_level 6 olan yerleşim.
-const YERLESIM_TURLERI = {
-  city: ["Şehir", 1], town: ["Kasaba", 1], village: ["Köy", 2], hamlet: ["Köy", 2],
-  suburb: ["Mahalle", 3], quarter: ["Mahalle", 3], neighbourhood: ["Mahalle", 3], locality: ["Yer", 4],
-};
+// Sıralama önceliği (küçük = önce): il ve ilçe, şehir/kasaba, köy, mahalle, sokak/cadde, diğer yerler.
+// İlçe: admin_level 6 olan yerleşim (Photon ilçeleri ayrı bir tür olarak işaretlemez).
+const YERLESIM_SIRASI = { city: 1, town: 1, village: 2, hamlet: 2, suburb: 3, quarter: 3, neighbourhood: 3, locality: 4 };
 
-export function yerTuru(p) {
+export function yerSirasi(p) {
   if (p.osm_key === "place") {
     const seviye = p.extra?.admin_level;
-    if (seviye === "4") return { ad: "İl", sira: 0 };
-    if (seviye === "6") return { ad: "İlçe", sira: 0 };
-    if (YERLESIM_TURLERI[p.osm_value]) return { ad: YERLESIM_TURLERI[p.osm_value][0], sira: YERLESIM_TURLERI[p.osm_value][1] };
+    if (seviye === "4" || seviye === "6") return 0;
+    if (p.osm_value in YERLESIM_SIRASI) return YERLESIM_SIRASI[p.osm_value];
   }
-  if (p.osm_key === "highway") {
-    const ad = sadelestir(p.name ?? "");
-    const yol = ["sokak", "cadde", "bulvar"].find((k) => ad.includes(k));
-    return { ad: yol ? yol[0].toUpperCase() + yol.slice(1) : "Yol", sira: 4 };
-  }
-  return { ad: "Yer", sira: 5 };
+  return p.osm_key === "highway" ? 4 : 5;
 }
 
-// Alt satırdaki bağlı yerler her zaman aynı sırada: (sokak), mahalle, ilçe, il. Photon Türkiye'de `district` alanına
+// Bağlı yerler her zaman aynı sırada: (sokak), mahalle, ilçe, il. Photon Türkiye'de `district` alanına
 // mahalleyi, `city` alanına ilçeyi, `state` alanına ili yazar. Adın kendisi ve tekrar eden parçalar atılır.
 export function bagliYerler(p) {
   const parcalar = [p.osm_key === "highway" ? null : p.street, p.district, p.city, p.state];
   return parcalar.filter((x, i, d) => x && x !== p.name && d.indexOf(x) === i);
 }
 
-// Photon sonucunu öneriye çevirir. Alt satır: "İlçe · Ankara", "Sokak · Velibaba, Pendik, İstanbul".
+// Photon sonucunu öneriye çevirir. Alt satır: "Velibaba, Pendik, İstanbul"; seçilince kutuya yazılan etiket: "Çağlar Sokak, Velibaba, Pendik, İstanbul".
 export function photonOnerisi(f) {
   const p = f.properties;
-  const tur = yerTuru(p);
-  const ayrinti = [tur.ad, bagliYerler(p).join(", ")].filter(Boolean).join(" · ");
-  return { ...oneri(p.name, ayrinti, ...f.geometry.coordinates), sira: tur.sira };
+  const bagli = bagliYerler(p);
+  return {
+    ...oneri(p.name, bagli.join(", ") || p.country || "", ...f.geometry.coordinates),
+    etiket: [p.name, ...bagli].join(", "),
+    sira: yerSirasi(p),
+  };
 }
 
 // Aynı ad ve aynı alt satırı taşıyan öneriler (aynı sokağın OSM'de birkaç parçası) tek sayılır; ilki kalır.

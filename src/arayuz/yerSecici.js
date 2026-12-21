@@ -10,6 +10,9 @@ const EN_AZ_HARF = 3;     // servise sormak için gereken en az karakter
 
 // girdi: <input>, liste: <ul>, iller: iller.json, uzakAktif(): servisler sağlıklı mı,
 // secildi(yer): kullanıcı bir öneri seçince, hata(): servis hata verince.
+// Kutuya yazılan metin: Google Haritalar gibi tam etiket ("Çağlar Sokak, Velibaba, Pendik, İstanbul"); yoksa kısa ad.
+const yazi = (yer) => yer.etiket ?? yer.ad;
+
 export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = () => {} }) {
   let secili = null;
   let oneriler = [];
@@ -79,7 +82,7 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
   function sec(o) {
     if (o.anlik) { anlikSec(); return; }
     secili = o;
-    girdi.value = o.ad;
+    girdi.value = yazi(o);
     kapat();
     secildi(o);
   }
@@ -135,7 +138,7 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
   girdi.addEventListener("blur", () => {
     if (konumAliniyor) return;
     kapat();
-    if (secili) girdi.value = secili.ad; // seçilmemiş yarım metin geri alınır
+    if (secili) girdi.value = yazi(secili); // seçilmemiş yarım metin geri alınır
   });
   girdi.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -161,6 +164,6 @@ export function yerSeciciKur({ girdi, liste, iller, uzakAktif, secildi, hata = (
 
   return {
     yer: () => secili,
-    ayarla(yer) { secili = yer; girdi.value = yer.ad; },
+    ayarla(yer) { secili = yer; girdi.value = yazi(yer); },
   };
 }
