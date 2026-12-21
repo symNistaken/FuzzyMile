@@ -1,7 +1,7 @@
 // Çalıştırma (proje kökünde): node --test tests/yerArama.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { anlikOneriGoster, koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
+import { anlikOneriGoster, photonOnerisi, yerTuru, koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
 
 const iller = [
   { il: "Adana", konum: [35.3, 37.0] },
@@ -67,4 +67,26 @@ test("Konumum önerisi: boş kutuda ve \"konum\" başlangıcında çıkar, başk
   assert.equal(anlikOneriGoster("kon"), true);
   assert.equal(anlikOneriGoster("Konumum"), true);
   assert.equal(anlikOneriGoster("ankara"), false);
+});
+
+const ozellik = (p, koordinat = [32.85, 39.92]) => ({ properties: p, geometry: { coordinates: koordinat } });
+
+test("admin_level 6 yerleşim ilçe, 4 olan il olarak etiketlenir", () => {
+  assert.equal(yerTuru({ osm_key: "place", osm_value: "town", extra: { admin_level: "6" } }).ad, "İlçe");
+  assert.equal(yerTuru({ osm_key: "place", osm_value: "city", extra: { admin_level: "4" } }).ad, "İl");
+});
+
+test("mahalle, köy ve diğer yerler etiketlenir; ilçe en öne sıralanır", () => {
+  assert.equal(yerTuru({ osm_key: "place", osm_value: "suburb" }).ad, "Mahalle");
+  assert.equal(yerTuru({ osm_key: "place", osm_value: "village" }).ad, "Köy");
+  assert.equal(yerTuru({ osm_key: "railway", osm_value: "station" }).ad, "Yer");
+  const ilce = yerTuru({ osm_key: "place", osm_value: "town", extra: { admin_level: "6" } }).sira;
+  assert.ok(ilce < yerTuru({ osm_key: "place", osm_value: "village" }).sira);
+});
+
+test("ilçe önerisinin alt satırı tür ve ili gösterir, mahalleninki ilçeyi de", () => {
+  const ilce = photonOnerisi(ozellik({ name: "Çankaya", osm_key: "place", osm_value: "town", extra: { admin_level: "6" }, state: "Ankara" }));
+  assert.equal(ilce.ayrinti, "İlçe · Ankara");
+  const mahalle = photonOnerisi(ozellik({ name: "Yıldızevler", osm_key: "place", osm_value: "quarter", district: "Çankaya", state: "Ankara" }));
+  assert.equal(mahalle.ayrinti, "Mahalle · Çankaya, Ankara");
 });

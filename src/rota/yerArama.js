@@ -6,6 +6,7 @@ import { KARO_ADRESI } from "./yukseklik.js";
 const PHOTON = "https://photon.komoot.io/api/";
 const OSRM = "https://router.project-osrm.org";
 const ZAMAN_ASIMI_MS = 5000;
+const UZAK_GETIRILEN = 12; // sıralayınca ilçe ve iller kesilmesin diye fazla istenir
 const UZAK_ONERI_SAYISI = 6;
 const IL_ONERI_SAYISI = 5;
 // Şarj istasyonu verisi (EPDK) yalnızca Türkiye'yi kapsar; sınırın dışındaki noktalar kabul edilmez.
@@ -14,12 +15,12 @@ const TURKIYE = { enlemMin: 35.5, enlemMax: 42.3, boylamMin: 25.6, boylamMax: 44
 export const turkiyedeMi = (lon, lat) =>
   lat >= TURKIYE.enlemMin && lat <= TURKIYE.enlemMax && lon >= TURKIYE.boylamMin && lon <= TURKIYE.boylamMax;
 
-async function zamanAsimliGetir(adres, dis) {
+async function zamanAsimliGetir(adres, dis, headers) {
   const kontrol = new AbortController();
   const zamanlayici = setTimeout(() => kontrol.abort(), ZAMAN_ASIMI_MS);
   dis?.addEventListener("abort", () => kontrol.abort(), { once: true });
   try {
-    return await fetch(adres, { signal: kontrol.signal });
+    return await fetch(adres, { signal: kontrol.signal, headers });
   } finally {
     clearTimeout(zamanlayici);
   }
@@ -118,16 +119,38 @@ export function koordinatOnerisi(metin) {
   return [oneri(`${k.enlem.toFixed(4)}, ${k.boylam.toFixed(4)}`, "Girilen koordinat", k.boylam, k.enlem)];
 }
 
-// Photon'dan yer önerileri. Hata durumunda Error fırlatır; `sinyal` ile iptal edilebilir.
+// OSM etiketinden Türkçe tür adı ve sıralama önceliği (küçük = önce). İlçe: admin_level 6 olan yerleşim.
+const YERLESIM_TURLERI = {
+  city: ["Şehir", 1], town: ["Kasaba", 1], village: ["Köy", 2], hamlet: ["Köy", 2],
+  suburb: ["Mahalle", 3], quarter: ["Mahalle", 3], neighbourhood: ["Mahalle", 3], locality: ["Yer", 4],
+};
+
+export function yerTuru(p) {
+  if (p.osm_key === "place") {
+    const seviye = p.extra?.admin_level;
+    if (seviye === "4") return { ad: "İl", sira: 0 };
+    if (seviye === "6") return { ad: "İlçe", sira: 0 };
+    if (YERLESIM_TURLERI[p.osm_value]) return { ad: YERLESIM_TURLERI[p.osm_value][0], sira: YERLESIM_TURLERI[p.osm_value][1] };
+  }
+  return { ad: "Yer", sira: 5 };
+}
+
+// Photon sonucunu öneriye çevirir. Alt satır: "İlçe · Ankara", "Mahalle · Çankaya, Ankara".
+export function photonOnerisi(f) {
+  const p = f.properties;
+  const tur = yerTuru(p);
+  const bagli = [p.district ?? p.city, p.state].filter((x, i, d) => x && x !== p.name && d.indexOf(x) === i).join(", ");
+  return { ...oneri(p.name, [tur.ad, bagli].filter(Boolean).join(" · "), ...f.geometry.coordinates), sira: tur.sira };
+}
+
+// Photon'dan yer önerileri: ilçe ve iller önce, sonra köy ve mahalleler. Hata durumunda Error fırlatır; `sinyal` ile iptal edilebilir.
 export async function yerAra(metin, sinyal) {
-  const y = await zamanAsimliGetir(photonAdresi(metin.trim(), UZAK_ONERI_SAYISI), sinyal);
+  const y = await zamanAsimliGetir(photonAdresi(metin.trim(), UZAK_GETIRILEN), sinyal, { "Accept-Language": "tr" }); // yer adları Türkçe gelsin (lang parametresi tr'yi desteklemiyor)
   if (!y.ok) throw new Error(`Arama servisi yanıt vermedi (${y.status})`);
   const { features = [] } = await y.json();
   return features
     .filter((f) => f.properties?.name && turkiyedeMi(...f.geometry.coordinates))
-    .map((f) => {
-      const p = f.properties;
-      const ayrinti = [p.district ?? p.city, p.state].filter((s, i, d) => s && s !== p.name && d.indexOf(s) === i).join(", ");
-      return oneri(p.name, ayrinti || p.country || "", ...f.geometry.coordinates);
-    });
+    .map(photonOnerisi)
+    .sort((a, b) => a.sira - b.sira) // sort kararlı: aynı türde Photon sırası korunur
+    .slice(0, UZAK_ONERI_SAYISI);
 }
