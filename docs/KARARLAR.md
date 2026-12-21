@@ -75,6 +75,15 @@ Kullanıcı geri bildirimi: sabit 3 rota yerine şehirler arası yolculuk; arkad
 - **Aranan yerler her zaman canlı hesaplanır** (hazır rota yalnızca iki ucu da il merkezi olanlarda). Rota 2 km'den kısaysa hata verilir (istasyon kuralları ve parçalama anlamsız kalır). Nokta en yakın yola 3 km'den uzaksa durum satırında uyarı çıkar (OSRM noktayı en yakın yola yapıştırır).
 - Kodda: `src/rota/yerArama.js` (arama, il önerisi, sağlık), `src/arayuz/yerSecici.js` (combobox), `src/rota/rotaKaynagi.js` (yer = `{ad, konum, il}`), testler `tests/yerArama.test.mjs` (`node --test tests/yerArama.test.mjs`).
 
+## 2026-12-21 – Arayüz yeniden tasarımı (eren/tasarim)
+
+Google Haritalar benzeri, harita merkezli üç düzen denendi (yüzen kartlar, tek sol panel, sunum panosu); **tek sol panelli düzen seçildi**, diğerleri silindi.
+- **Masaüstü:** Tam ekran harita. Solda arama kartı ve altında sekmeli panel (Ayarlar, Bulanık mantık). Altta oynatıcı; tutamaçtan tıklayarak ya da sürükleyerek grafik küçültülebilir.
+- **Telefon (masaüstüyle eşit öncelik):** Üstte arama kartı, altta sürüklenebilir alt sayfa (küçük, orta, büyük) ve üç sekme (Yolculuk, Ayarlar, Bulanık mantık). Harita/Uydu düğmeleri sayfanın hemen üstünde.
+- **Harita çerçevesi:** Düzen, rotanın kartların altında kalmaması için CSS değişkenlerini bildirir: `--harita-ust/-alt/-sol/-sag` (px). `bosluk()` (`src/uygulama.js`) bunları okur. Alt sayfa yüksekliği değişince rota yeniden çerçevelenir.
+- **Dosyalar:** ortak bileşen stilleri `bilesenler.css`, düzen ve renk `style.css`, alt sayfa davranışı `src/arayuz/altSayfa.js`.
+- Kural değişmedi: sade ve resmi, gradyan, ağır gölge ve emoji yok; açıklama metinleri korundu.
+
 ## Açık sorular
 
 - Arayüzde üyelik fonksiyonu grafikleri (prototipteki gibi) şarj sistemi için de gösterilsin mi?
