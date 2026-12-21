@@ -279,6 +279,11 @@ async function basla() {
   document.querySelectorAll("[data-sekme]").forEach((b) => b.addEventListener("click", () => sekmeSec(b.dataset.sekme)));
   // Telefon/masaüstü düzeni değişince (ekran döndürme, pencere yeniden boyutlama) rota yeniden çerçevelenir.
   matchMedia("(max-width: 800px)").addEventListener("change", () => { if (durum.rota) gorunum.tumRota(); });
+  let sayfaZamanlayici = null;
+  addEventListener("sayfaboyut", () => { // alt sayfa yüksekliği değişti: kısa bekleyip rotayı yeniden çerçevele
+    clearTimeout(sayfaZamanlayici);
+    sayfaZamanlayici = setTimeout(() => { if (durum.rota) gorunum.tumRota(); }, 260);
+  });
   const sagPanel = (acik) => {
     document.body.classList.toggle("sagKapali", !acik);
     $("bulanik").hidden = !acik;

@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>FuzzyMile – Bulanık mantıkla elektrikli araç rota planlayıcı</title>
   <link rel="stylesheet" href="bilesenler.css">
   <link rel="stylesheet" href="style.css">
@@ -16,100 +17,120 @@
 <body>
   <div id="harita" class="harita"></div>
 
-  <aside class="panel sol" aria-label="Yolculuk ayarları">
-    <header>
-      <h1>FuzzyMile</h1>
-      <p>Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlayıcı</p>
-    </header>
+  <div class="sutun">
+    <header class="arama panel" aria-label="Yolculuk">
+      <div class="marka">
+        <h1>FuzzyMile</h1>
+        <p class="kucuk">Bulanık mantıkla elektrikli araç rota, menzil ve şarj planlayıcı</p>
+      </div>
 
-    <section>
       <div class="yerler">
-        <div class="yerAlani">
-          <label for="bas">Nereden</label>
-          <input id="bas" class="yerGirdi" title="Sokak ararken ilçe ya da il adını da yazın: çağlar sokak pendik" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="basListe" autocomplete="off" spellcheck="false" placeholder="İl, ilçe, sokak ya da haritadan seç">
+        <div class="yerAlani nereden">
+          <label for="bas" class="gizli">Nereden</label>
+          <input id="bas" class="yerGirdi" title="Sokak ararken ilçe ya da il adını da yazın: çağlar sokak pendik. Haritada bir noktaya tıklayarak da seçebilirsiniz." type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="basListe" autocomplete="off" spellcheck="false" placeholder="Nereden? İl, ilçe ya da sokak">
           <ul id="basListe" class="oneriler" role="listbox" aria-label="Nereden önerileri" hidden></ul>
         </div>
-        <button id="degistir" type="button" class="ikon" title="Yönü değiştir" aria-label="Başlangıç ve varışı değiştir">⇅</button>
-        <div class="yerAlani">
-          <label for="bit">Nereye</label>
-          <input id="bit" class="yerGirdi" title="Sokak ararken ilçe ya da il adını da yazın: çağlar sokak pendik" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bitListe" autocomplete="off" spellcheck="false" placeholder="İl, ilçe, sokak ya da haritadan seç">
+        <button id="degistir" type="button" class="ikon" title="Yönü değiştir" aria-label="Başlangıç ve varışı değiştir">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h11M16 20l4-4-4-4m4 4H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="yerAlani nereye">
+          <label for="bit" class="gizli">Nereye</label>
+          <input id="bit" class="yerGirdi" title="Sokak ararken ilçe ya da il adını da yazın: çağlar sokak pendik. Haritada bir noktaya tıklayarak da seçebilirsiniz." type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bitListe" autocomplete="off" spellcheck="false" placeholder="Nereye? İl, ilçe ya da sokak">
           <ul id="bitListe" class="oneriler" role="listbox" aria-label="Nereye önerileri" hidden></ul>
         </div>
       </div>
       <p id="rotaDurum" class="kucuk durum"></p>
       <p id="aramaKapali" class="kucuk" hidden>Yer arama şu an kullanılamıyor (arama, rota ya da yükseklik servisi yanıt vermiyor); yalnızca iller önerilir. Servisler geri gelince arama otomatik açılır.</p>
-    </section>
 
-    <section>
-      <span class="etiket">Ortalama sıcaklık</span>
-      <div class="secenekler">
-        <button type="button" data-sicaklik="-2" aria-pressed="false">Kış −2 °C</button>
-        <button type="button" data-sicaklik="15" aria-pressed="true">Bahar 15 °C</button>
-        <button type="button" data-sicaklik="28" aria-pressed="false">Yaz 28 °C</button>
+      <div class="mevsimSecim" role="group" aria-label="Ortalama sıcaklık">
+        <div class="secenekler">
+          <button type="button" data-sicaklik="-2" aria-pressed="false">Kış −2 °C</button>
+          <button type="button" data-sicaklik="15" aria-pressed="true">Bahar 15 °C</button>
+          <button type="button" data-sicaklik="28" aria-pressed="false">Yaz 28 °C</button>
+        </div>
       </div>
-      <label class="satir">Özel değer <input id="sicaklik" type="number" min="-20" max="50" step="1" value="15"> °C</label>
+    </header>
 
-      <label class="etiket">Başlangıç şarjı <span id="socDeger">%90</span>
-        <input id="soc" type="range" min="15" max="100" step="1" value="90">
-      </label>
-      <label class="satir">Kullanılabilir batarya <input id="kapasite" type="number" min="20" max="120" step="1" value="60"> kWh</label>
-      <p class="kucuk">Araç bir istasyona geldiğinde şarj kararını 2. bulanık sistem verir; şarj edilirse batarya %80'e, 50 kW ile doldurulur.</p>
-    </section>
+    <div class="sayfa" data-aktif="yolculuk" data-boy="orta">
+      <div class="sayfaUst">
+        <button type="button" class="tutamac" aria-label="Paneli büyüt ya da küçült"><span></span></button>
+        <div class="sayfaSekmeler" role="tablist" aria-label="Panel bölümleri">
+          <button type="button" role="tab" data-sayfa-sekme="yolculuk" aria-selected="true">Yolculuk</button>
+          <button type="button" role="tab" data-sayfa-sekme="ayar" aria-selected="false">Ayarlar</button>
+          <button type="button" role="tab" data-sayfa-sekme="bulanik" aria-selected="false">Bulanık mantık</button>
+        </div>
+      </div>
 
-    <section>
-      <h2>Sonuç</h2>
-      <div id="ozet" class="metrikler"></div>
-      <h3>Mevsim karşılaştırması</h3>
-      <table id="mevsimler" class="mevsimler"></table>
-    </section>
+      <div class="sayfaIcerik">
+        <section class="ayarKarti panel" data-bolum="ayar" aria-label="Araç ayarları ve sonuç">
+          <section class="arac">
+            <h2>Araç ve şarj</h2>
+            <label class="satir">Özel sıcaklık <input id="sicaklik" type="number" min="-20" max="50" step="1" value="15"> °C</label>
+            <label class="etiket">Başlangıç şarjı <span id="socDeger">%90</span>
+              <input id="soc" type="range" min="15" max="100" step="1" value="90">
+            </label>
+            <label class="satir">Kullanılabilir batarya <input id="kapasite" type="number" min="20" max="120" step="1" value="60"> kWh</label>
+            <p class="kucuk">Araç bir istasyona geldiğinde şarj kararını 2. bulanık sistem verir; şarj edilirse batarya %80'e, 50 kW ile doldurulur.</p>
+          </section>
 
-    <footer class="kucuk">
-      Harita: OpenFreeMap, © OpenStreetMap katkıcıları. Arazi: Mapterhorn. Uydu: Sentinel-2 cloudless © EOX. Rota: OSRM, AWS Terrain Tiles. Yer arama: Photon (OpenStreetMap). Şarj istasyonları: EPDK. 3B araba: Kenney (CC0).
-      Kurallar ders projesi için seçilmiş örnek değerlerdir; gerçek bir araçla kalibre edilmemiştir.
-      <nav class="belgeler"><a href="sunum/">Sunum slaytları</a> · <a href="https://github.com/symNistaken/FuzzyMile/blob/main/docs/RAPOR.md">Rapor</a> · <a href="https://github.com/symNistaken/FuzzyMile/blob/main/docs/SINAV_ORNEKLERI.md">Elle çözülmüş örnekler</a></nav>
-    </footer>
-  </aside>
+          <section class="sonuc">
+            <h2>Sonuç</h2>
+            <div id="ozet" class="metrikler"></div>
+            <h3>Mevsim karşılaştırması</h3>
+            <table id="mevsimler" class="mevsimler"></table>
+          </section>
 
-  <aside id="bulanik" class="panel sag" aria-label="Bulanık mantık adımları">
-    <div class="sekmeler" role="tablist">
-      <button type="button" role="tab" data-sekme="tuketim" aria-selected="true">1. Tüketim</button>
-      <button type="button" role="tab" data-sekme="sarj" aria-selected="false">2. Şarj kararı</button>
-      <button type="button" id="bulanikKapat" class="ikon" title="Paneli gizle" aria-label="Bulanık mantık panelini gizle">×</button>
+          <footer class="kucuk">
+            Harita: OpenFreeMap, © OpenStreetMap katkıcıları. Arazi: Mapterhorn. Uydu: Sentinel-2 cloudless © EOX. Rota: OSRM, AWS Terrain Tiles. Yer arama: Photon (OpenStreetMap). Şarj istasyonları: EPDK. 3B araba: Kenney (CC0).
+            Kurallar ders projesi için seçilmiş örnek değerlerdir; gerçek bir araçla kalibre edilmemiştir.
+            <nav class="belgeler"><a href="sunum/">Sunum slaytları</a> · <a href="https://github.com/symNistaken/FuzzyMile/blob/main/docs/RAPOR.md">Rapor</a> · <a href="https://github.com/symNistaken/FuzzyMile/blob/main/docs/SINAV_ORNEKLERI.md">Elle çözülmüş örnekler</a></nav>
+          </footer>
+        </section>
+
+        <aside id="bulanik" class="sag panel" data-bolum="bulanik" aria-label="Bulanık mantık adımları">
+          <div class="sekmeler" role="tablist">
+            <button type="button" role="tab" data-sekme="tuketim" aria-selected="true">1. Tüketim</button>
+            <button type="button" role="tab" data-sekme="sarj" aria-selected="false">2. Şarj kararı</button>
+            <button type="button" id="bulanikKapat" class="ikon" title="Paneli gizle" aria-label="Bulanık mantık panelini gizle">×</button>
+          </div>
+          <div data-icerik="tuketim">
+            <p class="kucuk">Aracın bulunduğu 1 km'lik parça için hız, sıcaklık ve eğimden tüketim tahmini.</p>
+            <div id="tuketimAdimlari" class="adimlar"></div>
+          </div>
+          <div data-icerik="sarj" hidden>
+            <p class="kucuk">Son geçilen istasyondaki karar. Girdilerden “yol zorluğu” 1. sistemden gelir: iki sistem zincirleme çalışır.</p>
+            <div id="sarjAdimlari" class="adimlar"></div>
+          </div>
+        </aside>
+
+        <section class="alt panel" data-bolum="yolculuk" aria-label="Yolculuk oynatıcı">
+          <div class="kontroller">
+            <button id="oynat" type="button" class="birincil">Oynat</button>
+            <button id="basaSar" type="button">Başa sar</button>
+            <label>Hız
+              <select id="hizSecimi">
+                <option value="yavas">Yavaş</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hizli">Hızlı</option>
+              </select>
+            </label>
+            <div id="anlik" class="anlik"></div>
+          </div>
+          <canvas id="profil" class="profil" title="Tıklayarak bir noktaya atlayın"></canvas>
+          <p class="kucuk lejant">Gri alan rakım, koyu çizgi batarya, alt şerit tüketim (mavi geri kazanım, yeşil az, kırmızı çok). Yeşil çizgiler şarj molası, kesikli olanlar geçilen istasyon.</p>
+        </section>
+      </div>
     </div>
-    <div data-icerik="tuketim">
-      <p class="kucuk">Aracın bulunduğu 1 km'lik parça için hız, sıcaklık ve eğimden tüketim tahmini.</p>
-      <div id="tuketimAdimlari" class="adimlar"></div>
-    </div>
-    <div data-icerik="sarj" hidden>
-      <p class="kucuk">Son geçilen istasyondaki karar. Girdilerden “yol zorluğu” 1. sistemden gelir: iki sistem zincirleme çalışır.</p>
-      <div id="sarjAdimlari" class="adimlar"></div>
-    </div>
-  </aside>
-  <button id="bulanikAc" type="button" class="panelAc" hidden>Bulanık mantık adımları</button>
+    <button id="bulanikAc" type="button" class="panelAc" hidden>Bulanık mantık adımları</button>
+  </div>
 
   <div class="katmanlar" role="group" aria-label="Harita katmanı">
     <button type="button" data-katman="harita" aria-pressed="true">Harita</button>
     <button type="button" data-katman="uydu" aria-pressed="false">Uydu</button>
   </div>
 
-  <section class="panel alt" aria-label="Yolculuk oynatıcı">
-    <div class="kontroller">
-      <button id="oynat" type="button" class="birincil">Oynat</button>
-      <button id="basaSar" type="button">Başa sar</button>
-      <label>Hız
-        <select id="hizSecimi">
-          <option value="yavas">Yavaş</option>
-          <option value="normal" selected>Normal</option>
-          <option value="hizli">Hızlı</option>
-        </select>
-      </label>
-      <div id="anlik" class="anlik"></div>
-    </div>
-    <canvas id="profil" class="profil" title="Tıklayarak bir noktaya atlayın"></canvas>
-    <p class="kucuk lejant">Gri alan rakım, koyu çizgi batarya, alt şerit tüketim (mavi geri kazanım, yeşil az, kırmızı çok). Yeşil çizgiler şarj molası, kesikli olanlar geçilen istasyon.</p>
-  </section>
-
   <p id="hata" class="hata" hidden></p>
   <script type="module" src="src/uygulama.js"></script>
+  <script type="module" src="src/arayuz/altSayfa.js"></script>
 </body>
 </html>
