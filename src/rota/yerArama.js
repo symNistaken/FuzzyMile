@@ -132,15 +132,38 @@ export function yerTuru(p) {
     if (seviye === "6") return { ad: "İlçe", sira: 0 };
     if (YERLESIM_TURLERI[p.osm_value]) return { ad: YERLESIM_TURLERI[p.osm_value][0], sira: YERLESIM_TURLERI[p.osm_value][1] };
   }
+  if (p.osm_key === "highway") {
+    const ad = sadelestir(p.name ?? "");
+    const yol = ["sokak", "cadde", "bulvar"].find((k) => ad.includes(k));
+    return { ad: yol ? yol[0].toUpperCase() + yol.slice(1) : "Yol", sira: 4 };
+  }
   return { ad: "Yer", sira: 5 };
 }
 
-// Photon sonucunu öneriye çevirir. Alt satır: "İlçe · Ankara", "Mahalle · Çankaya, Ankara".
+// Alt satırdaki bağlı yerler her zaman aynı sırada: (sokak), mahalle, ilçe, il. Photon Türkiye'de `district` alanına
+// mahalleyi, `city` alanına ilçeyi, `state` alanına ili yazar. Adın kendisi ve tekrar eden parçalar atılır.
+export function bagliYerler(p) {
+  const parcalar = [p.osm_key === "highway" ? null : p.street, p.district, p.city, p.state];
+  return parcalar.filter((x, i, d) => x && x !== p.name && d.indexOf(x) === i);
+}
+
+// Photon sonucunu öneriye çevirir. Alt satır: "İlçe · Ankara", "Sokak · Velibaba, Pendik, İstanbul".
 export function photonOnerisi(f) {
   const p = f.properties;
   const tur = yerTuru(p);
-  const bagli = [p.district ?? p.city, p.state].filter((x, i, d) => x && x !== p.name && d.indexOf(x) === i).join(", ");
-  return { ...oneri(p.name, [tur.ad, bagli].filter(Boolean).join(" · "), ...f.geometry.coordinates), sira: tur.sira };
+  const ayrinti = [tur.ad, bagliYerler(p).join(", ")].filter(Boolean).join(" · ");
+  return { ...oneri(p.name, ayrinti, ...f.geometry.coordinates), sira: tur.sira };
+}
+
+// Aynı ad ve aynı alt satırı taşıyan öneriler (aynı sokağın OSM'de birkaç parçası) tek sayılır; ilki kalır.
+export function tekrarsiz(oneriler) {
+  const gorulen = new Set();
+  return oneriler.filter((o) => {
+    const anahtar = `${sadelestir(o.ad)}|${sadelestir(o.ayrinti)}`;
+    if (gorulen.has(anahtar)) return false;
+    gorulen.add(anahtar);
+    return true;
+  });
 }
 
 // Photon'dan yer önerileri: ilçe ve iller önce, sonra köy ve mahalleler. Hata durumunda Error fırlatır; `sinyal` ile iptal edilebilir.
@@ -148,9 +171,9 @@ export async function yerAra(metin, sinyal) {
   const y = await zamanAsimliGetir(photonAdresi(metin.trim(), UZAK_GETIRILEN), sinyal, { "Accept-Language": "tr" }); // yer adları Türkçe gelsin (lang parametresi tr'yi desteklemiyor)
   if (!y.ok) throw new Error(`Arama servisi yanıt vermedi (${y.status})`);
   const { features = [] } = await y.json();
-  return features
+  const oneriler = features
     .filter((f) => f.properties?.name && turkiyedeMi(...f.geometry.coordinates))
     .map(photonOnerisi)
-    .sort((a, b) => a.sira - b.sira) // sort kararlı: aynı türde Photon sırası korunur
-    .slice(0, UZAK_ONERI_SAYISI);
+    .sort((a, b) => a.sira - b.sira); // sort kararlı: aynı türde Photon sırası korunur
+  return tekrarsiz(oneriler).slice(0, UZAK_ONERI_SAYISI);
 }

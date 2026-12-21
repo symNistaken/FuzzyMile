@@ -1,7 +1,7 @@
 // Çalıştırma (proje kökünde): node --test tests/yerArama.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { anlikOneriGoster, photonOnerisi, yerTuru, koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
+import { anlikOneriGoster, photonOnerisi, tekrarsiz, yerTuru, koordinatCoz, koordinatOnerisi, ilOner, sadelestir, turkiyedeMi } from "../src/rota/yerArama.js";
 
 const iller = [
   { il: "Adana", konum: [35.3, 37.0] },
@@ -89,4 +89,27 @@ test("ilçe önerisinin alt satırı tür ve ili gösterir, mahalleninki ilçeyi
   assert.equal(ilce.ayrinti, "İlçe · Ankara");
   const mahalle = photonOnerisi(ozellik({ name: "Yıldızevler", osm_key: "place", osm_value: "quarter", district: "Çankaya", state: "Ankara" }));
   assert.equal(mahalle.ayrinti, "Mahalle · Çankaya, Ankara");
+});
+
+test("sokak önerisinin alt satırı mahalle, ilçe, il sırasıyla yazılır", () => {
+  const sokak = photonOnerisi(ozellik({ name: "Çağlar Sokak", osm_key: "highway", osm_value: "residential", district: "Velibaba", city: "Pendik", state: "İstanbul" }));
+  assert.equal(sokak.ayrinti, "Sokak · Velibaba, Pendik, İstanbul");
+});
+
+test("alt satırda adın kendisi ve tekrar eden il adı yazılmaz", () => {
+  const yer = photonOnerisi(ozellik({ name: "Çağlar Eczane", osm_key: "amenity", osm_value: "pharmacy", street: "101. Sokak", district: "Beştelsiz", city: "İstanbul", state: "İstanbul" }));
+  assert.equal(yer.ayrinti, "Yer · 101. Sokak, Beştelsiz, İstanbul");
+});
+
+test("aynı sokağın aynı mahalledeki parçaları tek öneri olur, farklı mahalleler kalır", () => {
+  const f = (district, osm_value = "residential") => photonOnerisi(ozellik({ name: "Çağlar Sokak", osm_key: "highway", osm_value, district, city: "Pendik", state: "İstanbul" }));
+  const sonuc = tekrarsiz([f("Velibaba"), f("Velibaba", "primary_link"), f("Batı")]);
+  assert.deepEqual(sonuc.map((o) => o.ayrinti), ["Sokak · Velibaba, Pendik, İstanbul", "Sokak · Batı, Pendik, İstanbul"]);
+});
+
+test("yol türleri ada göre etiketlenir ve yerleşimlerden sonra sıralanır", () => {
+  assert.equal(yerTuru({ osm_key: "highway", name: "Atatürk Caddesi" }).ad, "Cadde");
+  assert.equal(yerTuru({ osm_key: "highway", name: "Çağlar Sokak" }).ad, "Sokak");
+  assert.equal(yerTuru({ osm_key: "highway", name: "D100" }).ad, "Yol");
+  assert.ok(yerTuru({ osm_key: "place", osm_value: "suburb" }).sira < yerTuru({ osm_key: "highway", name: "X Sokak" }).sira);
 });
